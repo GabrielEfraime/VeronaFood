@@ -17,9 +17,9 @@ window.ROTEIRO = {
       "texto": "Conheça Bárbara Pontes, nutricionista e consultora em segurança dos alimentos.",
       "texto_fala": "Conheça Bárbara Pontes, nutricionista e consultora em segurança dos alimentos.",
       "marcas": {
-        "Bárbara": 0.38,
-        "nutricionista": 1.58,
-        "segurança": 3.53
+        "Bárbara": 0.35,
+        "nutricionista": 1.56,
+        "segurança": 3.24
       }
     },
     {
@@ -43,9 +43,9 @@ window.ROTEIRO = {
       "texto": "Checklists, temperatura e inspeção, para processos mais seguros.",
       "texto_fala": "Tchéquilists, temperatura e inspeção, para processos mais seguros.",
       "marcas": {
-        "temperatura": 0.88,
-        "inspeção": 1.93,
-        "para": 2.83
+        "temperatura": 0.55,
+        "inspeção": 1.3,
+        "para": 2.04
       }
     },
     {
@@ -62,9 +62,9 @@ window.ROTEIRO = {
       "texto": "Documentação e Manual de Boas Práticas: seu negócio preparado.",
       "texto_fala": "Documentação e Manual de Boas Práticas: seu negócio preparado.",
       "marcas": {
-        "Manual": 0.95,
-        "seu": 2.82,
-        "preparado": 3.59
+        "Manual": 0.8,
+        "seu": 2.56,
+        "preparado": 3.19
       }
     },
     {
@@ -81,9 +81,9 @@ window.ROTEIRO = {
       "texto": "Higiene, uniforme e procedimentos: conhecimento na prática.",
       "texto_fala": "Higiene, uniforme e procedimentos: conhecimento na prática.",
       "marcas": {
-        "uniforme": 0.85,
-        "procedimentos": 1.62,
-        "conhecimento": 2.77
+        "uniforme": 0.51,
+        "procedimentos": 1.13,
+        "conhecimento": 2.09
       }
     },
     {
@@ -93,7 +93,7 @@ window.ROTEIRO = {
       "texto": "Mais segurança. Mais confiança.",
       "texto_fala": "Mais segurança. Mais confiança.",
       "marcas": {
-        "Mais confiança": 1.33
+        "Mais confiança": 1.1
       }
     },
     {
@@ -103,10 +103,10 @@ window.ROTEIRO = {
       "texto": "VeronaFood Consultoria. Proteja o seu negócio.",
       "texto_fala": "VeronaFood Consultoria. Proteja o seu negócio.",
       "marcas": {
-        "Proteja": 2.11
+        "Proteja": 1.83
       }
     }
   ],
-  "voz": "pt-BR-ThalitaMultilingualNeural",
-  "velocidade": "-5%"
+  "voz": "pt-BR-FranciscaNeural",
+  "velocidade": "+0%"
 };

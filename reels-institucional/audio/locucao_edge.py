@@ -16,11 +16,11 @@ import edge_tts
 here = os.path.dirname(os.path.abspath(__file__))
 txt = open(os.path.join(here, "roteiro.js"), encoding="utf-8").read()
 roteiro = json.loads(txt[txt.index("{"):txt.rindex("}") + 1])
-voz = sys.argv[1] if len(sys.argv) > 1 else "pt-BR-ThalitaMultilingualNeural"
-vel = sys.argv[2] if len(sys.argv) > 2 else "-5%"
+voz = sys.argv[1] if len(sys.argv) > 1 else "pt-BR-FranciscaNeural"
+vel = sys.argv[2] if len(sys.argv) > 2 else "+0%"
 proxy = os.environ.get("HTTPS_PROXY") or os.environ.get("https_proxy")
-# grafias feitas para o Kokoro; aqui a palavra original soa melhor
-FONETICA = {"Tchéquilists": "Checklists", "VeronaFood": "Verona Food"}
+# grafias para a voz ler em português
+FONETICA = {"VeronaFood": "Verona Food"}
 SR = 24000
 out = os.path.join(here, "guia"); os.makedirs(out, exist_ok=True)
 palavras = lambda s: re.findall(r"[\wÀ-ÿ]+", s)

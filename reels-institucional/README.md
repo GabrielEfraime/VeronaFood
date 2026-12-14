@@ -4,7 +4,7 @@ Vídeo de apresentação da VeronaFood Consultoria para Instagram Reels, com nar
 
 **Arquivo final:** [`output/verona-food-reels-45s.mp4`](output/verona-food-reels-45s.mp4)
 
-> **A narração é sintética** (voz neural Thalita). Veja [Narração](#narração) para trocar por uma gravação real.
+> **A narração é sintética** (voz neural Francisca). Veja [Narração](#narração) para trocar por uma gravação real.
 
 | | |
 |---|---|
@@ -44,7 +44,7 @@ animation.js          timeline GSAP de 45 s e controles de prévia
 audio/roteiro.js      textos e tempos da narração (fonte única dos tempos)
 audio/guia/           locução guia sintética, um WAV por fala
 audio/narracao/       onde entra a gravação final (instruções no LEIA-ME)
-audio/locucao_edge.py gera a narração (Thalita); locucao_google.py e locucao_guia.py são alternativas
+audio/locucao_edge.py gera a narração (Francisca); locucao_google.py e locucao_guia.py são alternativas
 assets/fotos/         foto da Bárbara (original, sem edição)
 assets/logos/         logos do pacote VeronaFood_Alimentos (versão champagne)
 assets/fonts/         Montserrat e Playfair Display Italic (SIL OFL) em woff2
@@ -97,7 +97,7 @@ python3 render/qa.py output/verona-food-reels-45s.mp4 45   # confere especifica�
 
 ## Narração
 
-A voz do vídeo é sintética: **Thalita** (`pt-BR-ThalitaMultilingualNeural`), voz neural da Microsoft, 5% mais lenta que o padrão. Foi gerada com `edge-tts`, que usa o serviço de leitura em voz alta do navegador Edge. Ele é gratuito e não pede chave, mas não é uma API oficial com garantia: o áudio já gerado fica em `audio/guia/` e não depende do serviço.
+A voz do vídeo é sintética: **Francisca** (`pt-BR-FranciscaNeural`), voz neural da Microsoft, em velocidade normal. A Thalita (multilíngue) foi descartada porque lia "Verona" e "Consultoria" em inglês. "Checklists" está escrito como "Tchéquilists" em `texto_fala` para sair em português. Foi gerada com `edge-tts`, que usa o serviço de leitura em voz alta do navegador Edge. Ele é gratuito e não pede chave, mas não é uma API oficial com garantia: o áudio já gerado fica em `audio/guia/` e não depende do serviço.
 
 Para regenerar depois de mudar o texto: `pip install edge-tts soundfile` e `python3 audio/locucao_edge.py [voz] [velocidade]`. O script grava `audio/guia/NN.wav`, avisa se alguma fala passa da janela e regrava em `audio/roteiro.js` as **marcas** (o segundo em que cada palavra-chave é dita). A animação usa essas marcas, então depois de regenerar é preciso renderizar o vídeo de novo.
 
