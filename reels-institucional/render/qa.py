@@ -1,16 +1,18 @@
 #!/usr/bin/env python3
 """Controle de qualidade do MP4 exportado.
 
-Uso: python3 render/qa.py output/verona-food-reels.mp4
+Uso: python3 render/qa.py output/verona-food-reels-45s.mp4 [duração em s, padrão 45]
 
 Confere resolução, fps, duração, número de quadros, codec e formato de pixel;
-decodifica os 900 quadros e aponta quadros vazios e saltos bruscos fora das
+decodifica todos os quadros e aponta quadros vazios e saltos bruscos fora das
 transições previstas; gera uma folha de contato (output/qa/contato.png).
 """
 import json, subprocess, sys, os
 from PIL import Image, ImageDraw
 
-src = sys.argv[1] if len(sys.argv) > 1 else "output/verona-food-reels.mp4"
+src = sys.argv[1] if len(sys.argv) > 1 else "output/verona-food-reels-45s.mp4"
+DUR = float(sys.argv[2]) if len(sys.argv) > 2 else 45.0
+NF = int(round(DUR * 60))
 out = os.path.join(os.path.dirname(src) or ".", "qa"); os.makedirs(out, exist_ok=True)
 
 probe = json.loads(subprocess.check_output(["ffprobe", "-v", "error", "-count_frames", "-show_streams", "-show_format", "-of", "json", src]))
@@ -22,8 +24,8 @@ checks = {
     "pix_fmt yuv420p": v["pix_fmt"] == "yuv420p",
     "1080 x 1920": (v["width"], v["height"]) == (1080, 1920),
     "60 fps": num / den == 60,
-    "900 quadros": int(v["nb_read_frames"]) == 900,
-    "15,000 s": abs(float(v["duration"]) - 15) < 1e-3,
+    f"{NF} quadros": int(v["nb_read_frames"]) == NF,
+    f"{DUR:.3f} s": abs(float(v["duration"]) - DUR) < 1e-3,
 }
 print(f"arquivo: {src}  ({os.path.getsize(src)/1e6:.1f} MB)")
 for k, ok in checks.items(): print(("OK   " if ok else "FALHA"), k)
@@ -44,9 +46,9 @@ for i, d in sorted(enumerate(diffs), key=lambda x: -x[1])[:10]:
     print(f"  {i:3d}  t={i/60:6.3f}s  {d:5.1f}")
 print("saltos acima do limite (possível corte seco):", spikes or "nenhum")
 
-# folha de contato: 1 quadro a cada 0,5 s
-idx = list(range(0, 900, 30)) + [899]
-cols, w, h = 8, 200, 356
+# folha de contato: 1 quadro a cada 1,5 s
+idx = list(range(0, NF, 90)) + [NF - 1]
+cols, w, h = 8, 180, 320
 rows = (len(idx) + cols - 1) // cols
 sheet = Image.new("RGB", (cols * w, rows * (h + 22)), (30, 30, 30)); d = ImageDraw.Draw(sheet)
 for k, i in enumerate(idx):

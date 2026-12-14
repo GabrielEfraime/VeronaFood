@@ -5,7 +5,8 @@
      node render/render.js                  vídeo completo + versão sem áudio
      node render/render.js --stills 0,120   só exporta PNGs desses quadros em output/stills/
      node render/render.js --no-audio       pula a trilha de efeitos sonoros
-     node render/render.js --audio-only     refaz só o áudio sobre o vídeo já renderizado
+     node render/render.js --audio-only     refaz só o áudio (narração + trilha) sobre o vídeo já renderizado
+     node render/render.js --sem-narracao   mixa só trilha e efeitos
 */
 "use strict";
 const path = require("path");
@@ -23,6 +24,7 @@ const opt = (name) => { const i = args.indexOf(name); return i >= 0 ? args[i + 1
 const flag = (name) => args.includes(name);
 
 const W = 1080, H = 1920;
+const NAME = "verona-food-reels-45s";
 
 async function openPage(query = "render") {
   const browser = await chromium.launch(process.env.CHROME_PATH ? { executablePath: process.env.CHROME_PATH } : {});
@@ -43,7 +45,7 @@ async function stills(list, query) {
   const dir = path.join(OUT, "stills"); fs.mkdirSync(dir, { recursive: true });
   for (const f of list) {
     await page.evaluate((n) => VF.seek(n), f);
-    fs.writeFileSync(path.join(dir, `f${String(f).padStart(3, "0")}.png`), await shot(page));
+    fs.writeFileSync(path.join(dir, `f${String(f).padStart(4, "0")}.png`), await shot(page));
   }
   await browser.close();
   console.log(`${list.length} quadro(s) em ${dir}`);
@@ -59,32 +61,67 @@ const SOUNDS = {
   signature: { d: 1.5, src: "aevalsrc='0.34*sin(2*PI*659.25*t)*exp(-t*2.4)+0.1*sin(2*PI*1318.5*t)*exp(-t*3.6)+gte(t,0.17)*(0.3*sin(2*PI*987.77*(t-0.17))*exp(-(t-0.17)*2.2))':d=1.5:s=48000", fx: "anull" },
 };
 
-function buildAudio(cues, duration, file) {
-  const inputs = [], chains = [], labels = [];
+function roteiro() {
+  const txt = fs.readFileSync(path.join(ROOT, "audio", "roteiro.js"), "utf8");
+  return JSON.parse(txt.slice(txt.indexOf("{"), txt.lastIndexOf("}") + 1));
+}
+
+// narração: usa audio/narracao/NN.wav (gravação final) e, na falta, audio/guia/NN.wav (voz sintética)
+function narrationFiles() {
+  const rot = roteiro();
+  return rot.segmentos.map((sg) => {
+    const final = path.join(ROOT, "audio", "narracao", `${sg.id}.wav`);
+    const guia = path.join(ROOT, "audio", "guia", `${sg.id}.wav`);
+    const file = fs.existsSync(final) ? final : guia;
+    if (!fs.existsSync(file)) throw new Error(`falta a fala ${sg.id}: ${final}`);
+    const dur = parseFloat(execFileSync("ffprobe", ["-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", file]).toString());
+    const janela = sg.fim - sg.inicio;
+    const tipo = file === final ? "gravação" : "guia";
+    console.log(`fala ${sg.id} (${tipo}) ${dur.toFixed(2)} s em janela de ${janela.toFixed(2)} s${dur > janela + 0.05 ? "  << PASSA DA JANELA" : ""}`);
+    return { file, t: sg.inicio };
+  });
+}
+
+function buildAudio(cues, duration, file, { voz = true } = {}) {
+  const inputs = [], chains = [], fx = [];
   // base: pad discreto (lá menor com nona), entra e sai em fade
   inputs.push("-f", "lavfi", "-i",
-    `aevalsrc='(0.05*sin(2*PI*110*t)+0.035*sin(2*PI*164.81*t)+0.03*sin(2*PI*246.94*t)+0.025*sin(2*PI*261.63*t))*(0.8+0.2*sin(2*PI*0.25*t))':d=${duration}:s=48000`);
-  chains.push(`[0:a]lowpass=f=1200,afade=t=in:d=1.2,afade=t=out:st=${duration - 1.4}:d=1.4,volume=0.9[bed]`);
-  labels.push("[bed]");
-  cues.forEach((c, i) => {
+    `aevalsrc='(0.05*sin(2*PI*110*t)+0.035*sin(2*PI*164.81*t)+0.03*sin(2*PI*246.94*t)+0.025*sin(2*PI*261.63*t))*(0.8+0.2*sin(2*PI*0.2*t))':d=${duration}:s=48000`);
+  chains.push(`[0:a]lowpass=f=1200,afade=t=in:d=1.2,afade=t=out:st=${duration - 1.6}:d=1.6[bed]`);
+  fx.push("[bed]");
+  let n = 1;
+  cues.forEach((c) => {
     const s = SOUNDS[c.type]; if (!s) return;
     inputs.push("-f", "lavfi", "-i", s.src);
-    const ms = Math.round(c.t * 1000), n = i + 1;
-    chains.push(`[${n}:a]${s.fx},volume=${c.gain},adelay=${ms}:all=1,apad=whole_dur=${duration}[a${n}]`);
-    labels.push(`[a${n}]`);
+    chains.push(`[${n}:a]${s.fx},volume=${c.gain},adelay=${Math.round(c.t * 1000)}:all=1,apad=whole_dur=${duration}[s${n}]`);
+    fx.push(`[s${n}]`); n++;
   });
-  const graph = chains.join(";") + ";" + labels.join("") +
-    `amix=inputs=${labels.length}:normalize=0:duration=longest,atrim=0:${duration},aformat=channel_layouts=stereo,alimiter=limit=0.7,loudnorm=I=-16:TP=-1.5:LRA=9,aresample=48000[out]`;
+  chains.push(`${fx.join("")}amix=inputs=${fx.length}:normalize=0:duration=longest,atrim=0:${duration}[music]`);
+  let final = "[music]";
+  if (voz) {
+    const vs = [];
+    narrationFiles().forEach((v) => {
+      inputs.push("-i", v.file);
+      chains.push(`[${n}:a]aresample=48000,aformat=channel_layouts=mono,highpass=f=90,acompressor=threshold=0.12:ratio=3:attack=5:release=120:makeup=1.6,adelay=${Math.round(v.t * 1000)}:all=1,apad=whole_dur=${duration}[v${n}]`);
+      vs.push(`[v${n}]`); n++;
+    });
+    chains.push(`${vs.join("")}amix=inputs=${vs.length}:normalize=0:duration=longest,atrim=0:${duration},aformat=channel_layouts=stereo,asplit[voice][key]`);
+    // a trilha abaixa sob a voz (ducking)
+    chains.push(`[music]aformat=channel_layouts=stereo[mus];[mus][key]sidechaincompress=threshold=0.02:ratio=8:attack=25:release=400:makeup=1[duck]`);
+    chains.push(`[duck]volume=0.33[duckq];[duckq][voice]amix=inputs=2:normalize=0:duration=longest[mix]`);
+    final = "[mix]";
+  }
+  const graph = chains.join(";") + `;${final}aformat=channel_layouts=stereo,alimiter=limit=0.7,loudnorm=I=-16:TP=-1.5:LRA=11,aresample=48000[out]`;
   execFileSync("ffmpeg", ["-y", "-loglevel", "error", ...inputs, "-filter_complex", graph, "-map", "[out]", "-ar", "48000", "-c:a", "pcm_s16le", file], { stdio: "inherit" });
 }
 
 async function full() {
   fs.mkdirSync(OUT, { recursive: true });
   const { browser, page, info } = await openPage("render");
-  if (Math.abs(info.duration - 15) > 1e-6 || info.frames !== 900 || info.fps !== 60)
-    throw new Error("timeline fora da especificação: " + JSON.stringify(info));
+  if (Math.abs(info.duration * 60 - info.frames) > 1e-6 || info.fps !== 60)
+    throw new Error("timeline fora da especificação: " + JSON.stringify({ ...info, sfx: undefined }));
 
-  const silent = path.join(OUT, "verona-food-reels-sem-audio.mp4");
+  const silent = path.join(OUT, NAME + "-sem-audio.mp4");
   const ff = spawn("ffmpeg", ["-y", "-loglevel", "error",
     "-f", "image2pipe", "-framerate", "60", "-c:v", "png", "-i", "-",
     "-c:v", "libx264", "-preset", "slow", "-crf", "16", "-profile:v", "high", "-level", "4.2",
@@ -102,16 +139,16 @@ async function full() {
   ff.stdin.end(); await done; await browser.close();
   console.log(`\nvídeo: ${silent}`);
 
-  if (!flag("--no-audio")) mux(info.sfx);
+  if (!flag("--no-audio")) mux(info.sfx, info.duration);
 }
 
-function mux(cues) {
-  const silent = path.join(OUT, "verona-food-reels-sem-audio.mp4");
-  const wav = path.join(OUT, "sfx.wav");
-  buildAudio(cues, 15, wav);
-  const final = path.join(OUT, "verona-food-reels.mp4");
+function mux(cues, duration) {
+  const silent = path.join(OUT, NAME + "-sem-audio.mp4");
+  const wav = path.join(OUT, "mix.wav");
+  buildAudio(cues, duration, wav, { voz: !flag("--sem-narracao") });
+  const final = path.join(OUT, NAME + ".mp4");
   execFileSync("ffmpeg", ["-y", "-loglevel", "error", "-i", silent, "-i", wav,
-    "-map", "0:v", "-map", "1:a", "-c:v", "copy", "-c:a", "aac", "-b:a", "192k", "-t", "15", "-movflags", "+faststart", final], { stdio: "inherit" });
+    "-map", "0:v", "-map", "1:a", "-c:v", "copy", "-c:a", "aac", "-b:a", "192k", "-t", String(duration), "-movflags", "+faststart", final], { stdio: "inherit" });
   fs.unlinkSync(wav);
   console.log(`vídeo com áudio: ${final}`);
 }
@@ -119,7 +156,7 @@ function mux(cues) {
 async function audioOnly() {
   const { browser, info } = await openPage("render");
   await browser.close();
-  mux(info.sfx);
+  mux(info.sfx, info.duration);
 }
 
 (async () => {

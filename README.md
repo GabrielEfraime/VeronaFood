@@ -23,7 +23,7 @@ Para gerar sem servidor: `python build.py`. A saída fica em `site/dist/`, que �
 |---|---|
 | **`site/`** | O site. Código, conteúdo e a saída gerada. Comece pelo [`site/LEIA-ME.md`](site/LEIA-ME.md). |
 | **`VeronaFood_Alimentos/`** | Pacote de identidade visual: logos, ícones, cartão, papéis de parede, guia de estilo. |
-| **`reels-institucional/`** | Vídeo institucional de 15 s para Reels (HTML, CSS e GSAP) e o MP4 final. Veja o [`README`](reels-institucional/README.md). |
+| **`reels-institucional/`** | Vídeo institucional de 45 s com narração para Reels (HTML, CSS e GSAP) e o MP4 final. Veja o [`README`](reels-institucional/README.md). |
 | `proposta-veronafood.html` | **Proposta para a cliente.** Arquivo único, abre em qualquer navegador e imprime em PDF. |
 | `proposta-visual.html` | Versão navegável da direção visual, com prévia da home, paleta e tipografia. |
 | `PROPOSTA-SITE-VERONAFOOD.md` | Proposta completa: conceito, direção de arte, mapa do site, home seção por seção, SEO, acessibilidade e componentes. |

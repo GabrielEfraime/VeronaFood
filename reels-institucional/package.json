@@ -2,12 +2,13 @@
   "name": "veronafood-reels-institucional",
   "version": "1.0.0",
   "private": true,
-  "description": "Vídeo institucional VeronaFood Consultoria para Instagram Reels (1080x1920, 15 s, 60 fps), feito em HTML, CSS e GSAP.",
+  "description": "Vídeo institucional VeronaFood Consultoria para Instagram Reels (1080x1920, 45 s, 60 fps, com narração), feito em HTML, CSS e GSAP.",
   "scripts": {
     "render": "node render/render.js",
-    "render:silencioso": "node render/render.js --no-audio",
+    "render:audio": "node render/render.js --audio-only",
     "quadros": "node render/render.js --stills",
-    "qa": "python3 render/qa.py output/verona-food-reels.mp4"
+    "locucao-guia": "python3 audio/locucao_guia.py",
+    "qa": "python3 render/qa.py output/verona-food-reels-45s.mp4 45"
   },
   "dependencies": {
     "@fontsource/montserrat": "^5.3.1",

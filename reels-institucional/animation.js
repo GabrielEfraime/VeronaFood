@@ -1,21 +1,22 @@
-/* VeronaFood — Reels institucional
-   Timeline GSAP determinística: 15 s, 60 fps, 900 quadros.
+/* VeronaFood — Reels institucional com narração
+   Timeline GSAP determinística: 45 s, 60 fps, 2700 quadros.
    Nada depende do relógio: cada quadro é tl.time(n / 60).
+   Os tempos das falas vêm de audio/roteiro.js; cada cena se ancora neles.
 
    API para o renderizador (render/render.js):
      window.VF.ready      Promise resolvida com fontes e imagens carregadas
-     window.VF.seek(n)    posiciona a animação no quadro n (0–899)
-     window.VF.sfx        lista de efeitos sonoros {type, t, gain} sincronizados à timeline
+     window.VF.seek(n)    posiciona a animação no quadro n
+     window.VF.sfx        efeitos sonoros {type, t, gain} sincronizados à timeline
 */
 (function () {
   "use strict";
   gsap.registerPlugin(CustomEase, DrawSVGPlugin, MorphSVGPlugin);
 
-  const FPS = 60, DURATION = 15, FRAMES = FPS * DURATION;
+  const ROT = window.ROTEIRO;
+  const FPS = 60, DURATION = ROT.duracao, FRAMES = FPS * DURATION;
   const $ = (s) => document.querySelector(s);
-  const $$ = (s) => document.querySelectorAll(s);
+  const N = (id) => ROT.segmentos.find((s) => s.id === id).inicio;   // início da fala
 
-  // curvas: saída longa e macia; entrada/saída para movimentos de câmera e cortinas
   CustomEase.create("out", "M0,0 C0.16,1 0.3,1 1,1");
   CustomEase.create("inOut", "M0,0 C0.76,0 0.24,1 1,1");
   CustomEase.create("in", "M0,0 C0.6,0 0.9,0.4 1,1");
@@ -24,30 +25,40 @@
   const sfx = [];
   const cue = (type, t, gain = 1) => sfx.push({ type, t: +t.toFixed(3), gain });
 
-  // visibilidade de cena (reversível ao voltar na timeline)
   const show = (sel, from, to) => {
     tl.set(sel, { visibility: "visible" }, from);
     if (to !== undefined) tl.set(sel, { visibility: "hidden" }, to);
   };
-  // revelação por máscara: a linha sobe de dentro do próprio recorte
   const rise = (targets, at, opts = {}) =>
     tl.fromTo(targets, { yPercent: 140, filter: "blur(6px)" },
       { yPercent: 0, filter: "blur(0px)", duration: 0.62, stagger: 0.085, ...opts }, at);
   const sink = (targets, at, opts = {}) =>
     tl.to(targets, { yPercent: -140, duration: 0.34, ease: "in", stagger: 0.03, ...opts }, at);
+  // palavra-chave que entra quando é falada e sai quando chega a próxima
+  const keywords = (id, times) => {
+    const kws = document.querySelectorAll(`${id} .kw`);
+    tl.set(kws, { yPercent: 140 }, 0);
+    kws.forEach((k, i) => {
+      rise(k, times[i]);
+      if (i < kws.length - 1) tl.to(k, { yPercent: -140, duration: 0.3, ease: "in" }, times[i + 1] - 0.12);
+    });
+  };
 
-  /* ---------------- estados iniciais (fora da timeline) ---------------- */
-  gsap.set("#bg2, #bg4", { clipPath: "inset(100% 0% 0% 0%)" });
+  /* ---------------- marcos ---------------- */
+  const T12 = 4.0;            // cena 1 → 2
+  const T23 = N("04") - 0.65; // cena 2 → capítulo 01
+  const T34 = N("06") - 0.5;  // 01 → 02
+  const T45 = N("08") - 0.5;  // 02 → 03
+  const T56 = N("10") - 0.6;  // 03 → assinatura
+
+  gsap.set("#bg2, #bg4, #bg5", { clipPath: "inset(100% 0% 0% 0%)" });
   gsap.set("#bg3", { clipPath: "circle(0px at 520px 710px)" });
-  gsap.set("#bg5", { clipPath: "inset(100% 0% 0% 0%)" });
   gsap.set("#bg6", { clipPath: "circle(0px at 520px 470px)" });
 
   /* =====================================================================
-     CENA 01 | 0–2 s — linha > cápsula > símbolo; pergunta
+     CENA 01 — linha > cápsula > símbolo; pergunta
      ===================================================================== */
-  // o símbolo usa as coordenadas do ícone oficial (≈ 0–280 × 0–250)
-  const S = 0.9, GX = 104, GY = 270;                 // posição final do símbolo no quadro
-  const CX = 136, CY = 125;                           // centro do ícone, em coordenadas do ícone
+  const S = 0.9, GX = 104, GY = 270, CX = 136, CY = 125;
   $("#s1-mark").setAttribute("transform", `translate(${GX} ${GY}) scale(${S})`);
   const toIcon = (x) => (x - GX) / S;
   const pill = (cx, cy, w, h) => {
@@ -55,186 +66,201 @@
     return `M${x0},${y0} L${x1},${y0} A${r},${r} 0 0 1 ${x1},${y1} L${x0},${y1} A${r},${r} 0 0 1 ${x0},${y0} Z`;
   };
   const lineH = 7 / S;
-  const pathStart = pill(toIcon(-40), CY, lineH, lineH);                                 // ponto fora do quadro
-  const pathLine = pill((toIcon(-40) + toIcon(1120)) / 2, CY, toIcon(1120) - toIcon(-40), lineH); // linha atravessando a tela
-  const pathCaps = pill(CX, CY, 236, 92);                                                // cápsula
+  const pathStart = pill(toIcon(-40), CY, lineH, lineH);
+  const pathLine = pill((toIcon(-40) + toIcon(1120)) / 2, CY, toIcon(1120) - toIcon(-40), lineH);
+  const pathCaps = pill(CX, CY, 236, 92);
   const pathArc = "M47 222C7 190 -4 135 18 83C40 28 98 -1 153 8C222 17 273 81 261 162C265 91 220 30 158 21C101 12 49 43 29 91C9 139 16 187 47 222Z";
   $("#s1-shape").setAttribute("d", pathStart);
 
-  show("#s1", 0, 2.0);
-  tl.to("#s1-shape", { morphSVG: pathLine, duration: 0.34, ease: "inOut" }, 0.0);
-  cue("whoosh", 0.0, 0.8);
-  tl.to("#s1-shape", { morphSVG: pathCaps, duration: 0.28, ease: "inOut" }, 0.32);
-  tl.to("#s1-shape", { morphSVG: { shape: pathArc, shapeIndex: "auto" }, duration: 0.36, ease: "inOut" }, 0.58);
+  show("#s1", 0, T12 + 0.22);
+  tl.to("#s1-shape", { morphSVG: pathLine, duration: 0.4, ease: "inOut" }, 0.0);
+  cue("whoosh", 0.0, 0.7);
+  tl.to("#s1-shape", { morphSVG: pathCaps, duration: 0.32, ease: "inOut" }, 0.38);
+  tl.to("#s1-shape", { morphSVG: { shape: pathArc, shapeIndex: "auto" }, duration: 0.42, ease: "inOut" }, 0.68);
   tl.fromTo("#s1-cutlery path", { scaleY: 0, transformOrigin: "50% 100%", opacity: 0 },
-    { scaleY: 1, opacity: 1, duration: 0.42, stagger: 0.06 }, 0.78);
-  tl.fromTo("#s1-leaf", { scaleX: 0, transformOrigin: "0% 50%", opacity: 0 },
-    { scaleX: 1, opacity: 1, duration: 0.45 }, 0.84);
-  
+    { scaleY: 1, opacity: 1, duration: 0.45, stagger: 0.06 }, 0.92);
+  tl.fromTo("#s1-leaf", { scaleX: 0, transformOrigin: "0% 50%", opacity: 0 }, { scaleX: 1, opacity: 1, duration: 0.5 }, 0.98);
 
-  rise("#s1 .s1-title .mask:not(.mask-serif) .ln", 0.36);
-  tl.fromTo("#s1-seguro", { letterSpacing: "0.22em" }, { letterSpacing: "-0.02em", duration: 0.8, ease: "out" }, 0.66);
+  rise("#s1 .s1-title .mask:not(.mask-serif) .ln", N("01") - 0.35, { stagger: 0.16 });
+  tl.fromTo("#s1-seguro", { letterSpacing: "0.22em" }, { letterSpacing: "-0.02em", duration: 1.0 }, N("01") + 1.3);
   tl.fromTo("#s1-seguro .ch", { yPercent: 130, opacity: 0, filter: "blur(10px)" },
-    { yPercent: 0, opacity: 1, filter: "blur(0px)", duration: 0.46, stagger: 0.03 }, 0.66);
-  cue("impact", 0.7, 0.9);
+    { yPercent: 0, opacity: 1, filter: "blur(0px)", duration: 0.5, stagger: 0.035 }, N("01") + 1.3);
+  cue("impact", N("01") + 1.34, 0.6);
+  // câmera: aproximação lenta enquanto a pergunta fica no ar
+  tl.fromTo(".s1-title", { scale: 1, transformOrigin: "0% 50%" }, { scale: 1.05, duration: T12 - 1.2, ease: "none" }, 1.2);
 
-  // saída: cortina vinho sobe e empurra a cena 01
-  tl.to("#bg2", { clipPath: "inset(0% 0% 0% 0%)", duration: 0.32, ease: "inOut" }, 1.8);
-  tl.to("#s1 > *", { y: -260, opacity: 0, duration: 0.2, ease: "in" }, 1.8);
-  cue("whoosh", 1.78, 0.9);
-
-  /* =====================================================================
-     CENA 02 | 2–5 s — íris revela Bárbara; anel tipográfico
-     ===================================================================== */
-  show("#s2", 1.98, 5.0);
-  show("#bg2", 0, 5.4);
-  tl.fromTo("#s2-photo", { clipPath: "circle(0% at 50% 50%)" },
-    { clipPath: "circle(50% at 50% 50%)", duration: 0.6, ease: "out" }, 2.02);
-  tl.fromTo("#s2-photo img", { scale: 1.32 }, { scale: 1.08, duration: 0.9, ease: "out" }, 2.02);
-  tl.to("#s2-photo img", { scale: 1.0, duration: 1.75, ease: "none" }, 2.92);
-  tl.fromTo(".s2-cam", { scale: 1.07, y: 14 }, { scale: 1.0, y: 0, duration: 2.75, ease: "power1.out" }, 2.0);
-  tl.fromTo("#s2-ring-line", { drawSVG: "0%" }, { drawSVG: "100%", duration: 0.7, ease: "inOut" }, 2.15);
-  tl.fromTo("#s2-ring .ring-text", { opacity: 0 }, { opacity: 1, duration: 0.5 }, 2.3);
-  tl.fromTo("#s2-ring", { rotation: -40, svgOrigin: "380 380" }, { rotation: 22, svgOrigin: "380 380", duration: 2.8, ease: "none" }, 2.0);
-  cue("whoosh", 2.0, 0.5);
-
-  rise(["#s2 .name", "#s2 .role"], 2.42, { stagger: 0.14 });
-  cue("impact", 2.45, 0.7);
-  tl.fromTo("#s2-rule", { scaleX: 0 }, { scaleX: 1, duration: 0.5 }, 2.72);
-  rise("#s2 .tagline .ln", 2.82, { stagger: 0.12 });
-
-  // saída: textos saem pela máscara; a íris fecha no centro da foto (match cut para a íris da cena 03)
-  sink(["#s2 .tagline .ln", "#s2 .role", "#s2 .name"], 4.55);
-  tl.to("#s2-rule", { scaleX: 0, transformOrigin: "100% 50%", duration: 0.3, ease: "in" }, 4.55);
-  tl.to("#s2-ring", { opacity: 0, scale: 0.86, transformOrigin: "50% 50%", duration: 0.32, ease: "in" }, 4.6);
-  tl.to("#s2-photo", { clipPath: "circle(0% at 50% 50%)", duration: 0.34, ease: "in" }, 4.62);
-  cue("whoosh", 4.66, 0.8);
+  tl.to("#bg2", { clipPath: "inset(0% 0% 0% 0%)", duration: 0.34, ease: "inOut" }, T12);
+  tl.to("#s1 > *", { y: -260, opacity: 0, duration: 0.22, ease: "in" }, T12);
+  cue("whoosh", T12 - 0.02, 0.8);
 
   /* =====================================================================
-     CAPÍTULOS 01–03 | 5–11 s
+     CENA 02 — íris revela Bárbara; anel tipográfico
      ===================================================================== */
-  const DH = 220; // altura de um dígito
-  show("#num", 4.95, 10.96);
-  show("#num-line", 4.95, 10.96);
-  tl.fromTo("#d1", { y: DH }, { y: 0, duration: 0.5 }, 5.12);
-  tl.fromTo("#d2", { y: DH }, { y: -DH, duration: 0.6 }, 5.12);       // conta 0 → 1
-  tl.fromTo("#num-line", { scaleX: 0 }, { scaleX: 1, duration: 0.6 }, 5.3);
+  const D2 = T23 + 0.4 - (T12 + 0.2);   // duração em cena
+  show("#s2", T12 + 0.18, T23 + 0.42);
+  show("#bg2", 0, T23 + 0.8);
+  tl.fromTo("#s2-photo", { clipPath: "circle(0% at 50% 50%)" }, { clipPath: "circle(50% at 50% 50%)", duration: 0.65 }, T12 + 0.22);
+  tl.fromTo("#s2-photo img", { scale: 1.32 }, { scale: 1.1, duration: 0.9 }, T12 + 0.22);
+  tl.to("#s2-photo img", { scale: 1.0, duration: D2 - 0.9, ease: "none" }, T12 + 1.12);
+  tl.fromTo(".s2-cam", { scale: 1.07, y: 14 }, { scale: 1.0, y: 0, duration: D2, ease: "power1.out" }, T12 + 0.2);
+  tl.fromTo("#s2-ring-line", { drawSVG: "0%" }, { drawSVG: "100%", duration: 0.8, ease: "inOut" }, T12 + 0.35);
+  tl.fromTo("#s2-ring .ring-text", { opacity: 0 }, { opacity: 1, duration: 0.6 }, T12 + 0.5);
+  tl.fromTo("#s2-ring", { rotation: -40, transformOrigin: "50% 50%" }, { rotation: 70, duration: D2, ease: "none" }, T12 + 0.2);
 
-  const enterChapter = (id, at) => {
-    show(id, at - 0.06);
-    rise(`${id} .ch-title .ln`, at + 0.1);
-    rise(`${id} .ch-sub .ln`, at + 0.32);
-    cue("impact", at + 0.12, 0.6);
+  rise("#s2 .name", N("02") + 0.45);
+  cue("impact", N("02") + 0.48, 0.45);
+  rise("#s2 .role", N("02") + 1.9);
+  tl.fromTo("#s2-rule", { scaleX: 0 }, { scaleX: 1, duration: 0.5 }, N("02") + 2.2);
+  rise("#s2 .tagline .ln", N("03") - 0.1, { stagger: 0.5 });
+
+  sink(["#s2 .tagline .ln", "#s2 .role", "#s2 .name"], T23 - 0.15);
+  tl.to("#s2-rule", { scaleX: 0, transformOrigin: "100% 50%", duration: 0.3, ease: "in" }, T23 - 0.15);
+  tl.to("#s2-ring", { opacity: 0, scale: 0.86, transformOrigin: "50% 50%", duration: 0.32, ease: "in" }, T23 - 0.1);
+  tl.to("#s2-photo", { clipPath: "circle(0% at 50% 50%)", duration: 0.34, ease: "in" }, T23 - 0.08);
+  cue("whoosh", T23 - 0.05, 0.7);
+
+  /* =====================================================================
+     CAPÍTULOS 01–03
+     ===================================================================== */
+  const DH = 220;
+  show("#num", T23 + 0.3, T56 + 0.36);
+  show("#num-line", T23 + 0.3, T56 + 0.36);
+  tl.fromTo("#d1", { y: DH }, { y: 0, duration: 0.5 }, T23 + 0.55);
+  tl.fromTo("#d2", { y: DH }, { y: -DH, duration: 0.6 }, T23 + 0.55);
+  tl.fromTo("#num-line", { scaleX: 0 }, { scaleX: 1, duration: 0.6 }, T23 + 0.75);
+
+  const enterChapter = (id, titleAt) => {
+    show(id, titleAt - 0.3);
+    rise(`${id} .ch-title .ln`, titleAt - 0.1);
+    cue("impact", titleAt - 0.06, 0.45);
   };
-  const exitChapter = (id, at) => {
+  const drift = (sel, from, to) => tl.fromTo(sel, { y: 0 }, { y: -14, duration: to - from, ease: "none" }, from);
+  const exitChapter = (id, at, extra = "") => {
     sink(`${id} .ch-sub .ln, ${id} .ch-title .ln`, at);
-    tl.to(`${id} .info, ${id} .cards`, { y: -70, opacity: 0, duration: 0.22, ease: "in" }, at);
-    tl.set(id, { visibility: "hidden" }, at + 0.34);
-    cue("whoosh", at + 0.02, 0.75);
+    tl.to(`${id} .info, ${id} .cards${extra}`, { y: "-=70", opacity: 0, duration: 0.22, ease: "in" }, at);
+    tl.set(id, { visibility: "hidden" }, at + 0.36);
+    cue("whoosh", at + 0.05, 0.7);
   };
 
-  /* ---- 01 Controle de qualidade (bg preto, abre em íris a partir do ponto onde a foto fechou) ---- */
-  show("#bg3", 0, 7.4);
-  tl.to("#bg3", { clipPath: "circle(1500px at 520px 710px)", duration: 0.55, ease: "inOut" }, 4.88);
-  enterChapter("#s3", 5.0);
-  tl.fromTo("#s3-board > rect", { drawSVG: "0%", fillOpacity: 0 }, { drawSVG: "100%", fillOpacity: 1, duration: 0.55, ease: "inOut", stagger: 0.1 }, 5.25);
-  tl.fromTo("#s3-board .box", { drawSVG: "0%" }, { drawSVG: "100%", duration: 0.35, stagger: 0.08 }, 5.45);
-  tl.fromTo("#s3-board .bar, #s3-board .bar2", { drawSVG: "0%" }, { drawSVG: "100%", duration: 0.4, stagger: 0.05 }, 5.5);
+  /* ---- 01 Controle de qualidade ---- */
+  const k5 = N("05");
+  show("#bg3", 0, T34 + 0.8);
+  tl.to("#bg3", { clipPath: "circle(1500px at 520px 710px)", duration: 0.6, ease: "inOut" }, T23 + 0.18);
+  enterChapter("#s3", N("04"));
+  keywords("#s3", [k5 - 0.05, k5 + 0.95, k5 + 1.95, k5 + 3.0]);
+  tl.fromTo("#s3-board > rect", { drawSVG: "0%", fillOpacity: 0 }, { drawSVG: "100%", fillOpacity: 1, duration: 0.6, ease: "inOut", stagger: 0.1 }, N("04") + 0.3);
+  tl.fromTo("#s3-board .box", { drawSVG: "0%" }, { drawSVG: "100%", duration: 0.35, stagger: 0.08 }, N("04") + 0.55);
+  tl.fromTo("#s3-board .bar, #s3-board .bar2", { drawSVG: "0%" }, { drawSVG: "100%", duration: 0.4, stagger: 0.05 }, N("04") + 0.6);
+  tl.fromTo("#s3-thermo-body", { drawSVG: "0%" }, { drawSVG: "100%", duration: 0.6, ease: "inOut" }, N("04") + 0.5);
+  tl.fromTo("#s3-thermo .ticks line", { drawSVG: "0%" }, { drawSVG: "100%", duration: 0.25, stagger: 0.05 }, N("04") + 0.8);
+  tl.fromTo("#s3-thermo circle.merc", { scale: 0, transformOrigin: "50% 50%" }, { scale: 1, duration: 0.3 }, N("04") + 0.9);
+  tl.fromTo("#s3-merc", { opacity: 0, attr: { y: 430, height: 30 } }, { opacity: 1, duration: 0.1 }, N("04") + 0.95);
+  // "Checklists": os itens são marcados
   tl.set("#s3 .ck", { drawSVG: "0%" }, 0);
   ["#s3-r1", "#s3-r2", "#s3-r3"].forEach((r, i) => {
-    const t = 5.88 + i * 0.25;
+    const t = k5 + 0.1 + i * 0.24;
     tl.to(`${r} .ck`, { drawSVG: "100%", duration: 0.2, ease: "power2.out" }, t);
     tl.fromTo(`${r} .box`, { fill: "rgba(184,106,122,0)" }, { fill: "rgba(184,106,122,.22)", duration: 0.2 }, t);
-    cue("click", t, 0.8);
+    cue("click", t, 0.55);
   });
-  // lupa percorre os itens
+  // "temperatura": o mercúrio sobe até a faixa de controle
+  tl.fromTo("#s3-thermo .band", { scaleY: 0, transformOrigin: "50% 100%" }, { scaleY: 1, duration: 0.4 }, k5 + 0.9);
+  tl.to("#s3-merc", { attr: { y: 200, height: 260 }, duration: 0.9, ease: "power2.inOut" }, k5 + 0.95);
+  tl.to("#s3-merc", { attr: { y: 210, height: 250 }, duration: 0.8, ease: "sine.inOut", repeat: 3, yoyo: true }, k5 + 1.9);
+  // "inspeção": a lupa percorre os itens
   tl.fromTo("#s3-lens", { x: 300, y: 70, opacity: 0, scale: 0.7, transformOrigin: "50% 50%" },
-    { x: 300, y: 150, opacity: 1, scale: 1, duration: 0.4 }, 5.62);
-  tl.to("#s3-lens", { y: 280, duration: 0.25, ease: "inOut" }, 6.0);
-  tl.to("#s3-lens", { y: 410, duration: 0.25, ease: "inOut" }, 6.25);
-  // termômetro: o mercúrio sobe até a faixa de controle
-  tl.fromTo("#s3-thermo-body", { drawSVG: "0%" }, { drawSVG: "100%", duration: 0.55, ease: "inOut" }, 5.38);
-  tl.fromTo("#s3-thermo .ticks line", { drawSVG: "0%" }, { drawSVG: "100%", duration: 0.25, stagger: 0.05 }, 5.6);
-  tl.fromTo("#s3-thermo .band", { scaleY: 0, transformOrigin: "50% 100%" }, { scaleY: 1, duration: 0.4 }, 5.75);
-  tl.fromTo("#s3-thermo circle.merc", { scale: 0, transformOrigin: "50% 50%" }, { scale: 1, duration: 0.3 }, 5.62);
-  tl.fromTo("#s3-merc", { opacity: 0 }, { opacity: 1, duration: 0.1 }, 5.72);
-  tl.fromTo("#s3-merc", { attr: { y: 430, height: 30 } }, { attr: { y: 200, height: 260 }, duration: 0.8, ease: "power2.inOut" }, 5.75);
-  exitChapter("#s3", 6.66);
+    { x: 300, y: 150, opacity: 1, scale: 1, duration: 0.45 }, k5 + 1.9);
+  tl.to("#s3-lens", { y: 280, duration: 0.4, ease: "inOut" }, k5 + 2.4);
+  tl.to("#s3-lens", { y: 410, duration: 0.4, ease: "inOut" }, k5 + 2.85);
+  tl.to("#s3-lens", { y: 215, x: 280, duration: 1.4, ease: "sine.inOut" }, k5 + 3.4);
+  drift("#s3 .info", N("04"), T34);
+  exitChapter("#s3", T34 - 0.15);
 
-  /* ---- 02 Adequação sanitária (bg vinho, cortina de baixo para cima) ---- */
-  show("#bg4", 0, 9.4);
-  tl.to("#bg4", { clipPath: "inset(0% 0% 0% 0%)", duration: 0.36, ease: "inOut" }, 6.8);
-  tl.to("#d2", { y: -2 * DH, duration: 0.55, ease: "inOut" }, 6.85);              // 1 → 2
-  tl.to("#num-line", { backgroundColor: "#F5EDE4", duration: 0.3 }, 6.85);
-  enterChapter("#s4", 7.0);
-  tl.fromTo("#s4-docs > g", { y: 40, opacity: 0 }, { y: 0, opacity: 1, duration: 0.4, stagger: 0.05 }, 7.12);
-  tl.fromTo("#s4-doc3", { rotation: 0, x: 0 }, { rotation: -11, x: -34, svgOrigin: "415 480", duration: 0.55 }, 7.3);
-  tl.fromTo("#s4-doc2", { rotation: 0, x: 0 }, { rotation: -5, x: -14, svgOrigin: "415 480", duration: 0.55 }, 7.34);
-  tl.fromTo("#s4-doc1 .bar", { drawSVG: "0%" }, { drawSVG: "100%", duration: 0.35 }, 7.35);
+  /* ---- 02 Adequação sanitária ---- */
+  const k7 = N("07");
+  show("#bg4", 0, T45 + 0.8);
+  tl.to("#bg4", { clipPath: "inset(0% 0% 0% 0%)", duration: 0.38, ease: "inOut" }, T34);
+  tl.to("#d2", { y: -2 * DH, duration: 0.55, ease: "inOut" }, T34 + 0.05);
+  tl.to("#num-line", { backgroundColor: "#F5EDE4", duration: 0.3 }, T34 + 0.05);
+  enterChapter("#s4", N("06"));
+  keywords("#s4", [k7 - 0.05, k7 + 1.05, k7 + 2.8]);
+  tl.fromTo("#s4-docs > g", { y: 40, opacity: 0 }, { y: 0, opacity: 1, duration: 0.45, stagger: 0.06 }, N("06") + 0.35);
+  tl.fromTo("#s4-doc1 .bar", { drawSVG: "0%" }, { drawSVG: "100%", duration: 0.4 }, N("06") + 0.6);
+  // "Documentação": os documentos se abrem em leque e os itens são conferidos
+  tl.fromTo("#s4-doc3", { rotation: 0, x: 0 }, { rotation: -11, x: -34, svgOrigin: "415 480", duration: 0.6 }, k7);
+  tl.fromTo("#s4-doc2", { rotation: 0, x: 0 }, { rotation: -5, x: -14, svgOrigin: "415 480", duration: 0.6 }, k7 + 0.05);
   tl.set("#s4 .ck", { drawSVG: "0%" }, 0);
+  tl.set("#s4 .drow .bar2", { drawSVG: "0%" }, 0);
   ["#s4-l1", "#s4-l2", "#s4-l3", "#s4-l4"].forEach((r, i) => {
-    const t = 7.5 + i * 0.16;
-    tl.fromTo(`${r} .bar2`, { drawSVG: "0%" }, { drawSVG: "100%", duration: 0.3 }, t - 0.06);
-    tl.to(`${r} .ck`, { drawSVG: "100%", duration: 0.18, ease: "power2.out" }, t + 0.1);
-    cue("click", t + 0.1, 0.7);
+    const t = k7 + 0.2 + i * 0.2;
+    tl.to(`${r} .bar2`, { drawSVG: "100%", duration: 0.3 }, t - 0.08);
+    tl.to(`${r} .ck`, { drawSVG: "100%", duration: 0.18, ease: "power2.out" }, t + 0.08);
+    cue("click", t + 0.08, 0.5);
   });
+  // "Boas Práticas": o manual entra
   tl.fromTo("#s4-manual", { x: -90, rotation: -6, opacity: 0, svgOrigin: "125 400" },
-    { x: 0, rotation: 0, opacity: 1, duration: 0.6 }, 7.4);
+    { x: 0, rotation: 0, opacity: 1, duration: 0.65 }, k7 + 1.0);
+  // "preparado": selo
   tl.fromTo("#s4-seal", { x: 640, y: 430, scale: 1.7, opacity: 0, transformOrigin: "50% 50%" },
-    { scale: 1, opacity: 1, duration: 0.32, ease: "back.out(2.2)" }, 8.18);
-  tl.fromTo("#s4-seal .seal-ck", { drawSVG: "0%" }, { drawSVG: "100%", duration: 0.25 }, 8.32);
-  tl.fromTo("#s4-seal .seal-in", { rotation: -60, transformOrigin: "50% 50%" }, { rotation: 0, duration: 0.6 }, 8.18);
-  cue("impact", 8.22, 0.6);
-  exitChapter("#s4", 8.66);
+    { scale: 1, opacity: 1, duration: 0.34, ease: "back.out(2.2)" }, k7 + 3.3);
+  tl.fromTo("#s4-seal .seal-ck", { drawSVG: "0%" }, { drawSVG: "100%", duration: 0.25 }, k7 + 3.45);
+  tl.fromTo("#s4-seal .seal-in", { rotation: -60, transformOrigin: "50% 50%" }, { rotation: 30, duration: 2.0, ease: "power1.out" }, k7 + 3.3);
+  cue("impact", k7 + 3.34, 0.45);
+  drift("#s4 .info", N("06"), T45);
+  exitChapter("#s4", T45 - 0.15);
 
-  /* ---- 03 Equipes capacitadas (bg preto) ---- */
-  show("#bg5", 0, 11.4);
-  tl.to("#bg5", { clipPath: "inset(0% 0% 0% 0%)", duration: 0.36, ease: "inOut" }, 8.8);
-  tl.to("#d2", { y: -3 * DH, duration: 0.55, ease: "inOut" }, 8.85);              // 2 → 3
-  tl.to("#num-line", { backgroundColor: "#B86A7A", duration: 0.3 }, 8.85);
-  enterChapter("#s5", 9.0);
-  tl.fromTo("#s5 .card", { y: 60, opacity: 0 }, { y: 0, opacity: 1, duration: 0.55, stagger: 0.1 }, 9.22);
-  tl.fromTo("#s5 .card .st", { drawSVG: "0%" }, { drawSVG: "100%", duration: 0.5, stagger: 0.02, ease: "inOut" }, 9.3);
-  tl.fromTo("#s5 .card .label", { opacity: 0, x: -24 }, { opacity: 1, x: 0, duration: 0.45, stagger: 0.1 }, 9.36);
+  /* ---- 03 Equipes capacitadas ---- */
+  const k9 = N("09");
+  show("#bg5", 0, T56 + 0.8);
+  tl.to("#bg5", { clipPath: "inset(0% 0% 0% 0%)", duration: 0.38, ease: "inOut" }, T45);
+  tl.to("#d2", { y: -3 * DH, duration: 0.55, ease: "inOut" }, T45 + 0.05);
+  tl.to("#num-line", { backgroundColor: "#B86A7A", duration: 0.3 }, T45 + 0.05);
+  enterChapter("#s5", N("08"));
+  rise("#s5 .ch-sub .ln", k9 + 2.7);
   tl.set("#s5 .drop", { y: -14, opacity: 0 }, 0);
-  tl.to("#s5 .drop", { keyframes: { y: [-14, 0, 16], opacity: [0, 1, 0] }, duration: 0.5, ease: "power1.in", stagger: 0.16, repeat: 1 }, 9.5);
-  tl.fromTo("#s5 .drop", { y: -14, opacity: 0 }, { y: 0, opacity: 1, duration: 0.35, immediateRender: false, stagger: 0.1 }, 10.2);
   tl.set("#s5 .cardck path", { drawSVG: "0%" }, 0);
-  ["#s5-c1", "#s5-c2", "#s5-c3"].forEach((c, i) => {
-    const t = 9.72 + i * 0.26;
-    tl.to(c, { borderColor: "rgba(184,106,122,1)", backgroundColor: "rgba(184,106,122,.12)", duration: 0.25 }, t);
-    tl.to(`${c} .cardck path`, { drawSVG: "100%", duration: 0.22, ease: "power2.out" }, t + 0.04);
-    cue("click", t + 0.04, 0.65);
+  // cada linha entra quando o item é falado: higiene, uniforme, procedimentos
+  [["#s5-c1", 0], ["#s5-c2", 0.72], ["#s5-c3", 1.5]].forEach(([c, o], i) => {
+    const t = k9 + o;
+    tl.fromTo(c, { y: 60, opacity: 0 }, { y: 0, opacity: 1, duration: 0.5 }, t - 0.3);
+    tl.fromTo(`${c} .st`, { drawSVG: "0%" }, { drawSVG: "100%", duration: 0.5, stagger: 0.03, ease: "inOut" }, t - 0.25);
+    tl.fromTo(`${c} .label`, { opacity: 0, x: -24 }, { opacity: 1, x: 0, duration: 0.45 }, t - 0.2);
+    tl.to(c, { borderColor: "rgba(184,106,122,1)", backgroundColor: "rgba(184,106,122,.12)", duration: 0.25 }, t + 0.25);
+    tl.to(`${c} .cardck path`, { drawSVG: "100%", duration: 0.22, ease: "power2.out" }, t + 0.3);
+    cue("click", t + 0.3, 0.5);
   });
+  tl.to("#s5 .drop", { keyframes: { y: [-14, 0, 16], opacity: [0, 1, 0] }, duration: 0.55, ease: "power1.in", stagger: 0.18, repeat: 5 }, k9 + 0.05);
+  drift("#s5 .cards", N("08"), T56);
 
-  // saída dos capítulos: número e linha saem junto
-  sink("#s5 .ch-sub .ln, #s5 .ch-title .ln", 10.62);
-  tl.to("#s5 .cards", { y: -70, opacity: 0, duration: 0.22, ease: "in" }, 10.62);
-  tl.to("#d1, #d2", { y: "-=" + DH, duration: 0.3, ease: "in" }, 10.62);
-  tl.to("#num-line", { scaleX: 0, transformOrigin: "100% 50%", duration: 0.28, ease: "in" }, 10.62);
-  tl.set("#s5", { visibility: "hidden" }, 10.96);
+  sink("#s5 .ch-sub .ln, #s5 .ch-title .ln", T56 - 0.18);
+  tl.to("#s5 .cards", { y: "-=70", opacity: 0, duration: 0.22, ease: "in" }, T56 - 0.18);
+  tl.to("#d1, #d2", { y: "-=" + DH, duration: 0.3, ease: "in" }, T56 - 0.18);
+  tl.to("#num-line", { scaleX: 0, transformOrigin: "100% 50%", duration: 0.28, ease: "in" }, T56 - 0.18);
+  tl.set("#s5", { visibility: "hidden" }, T56 + 0.18);
 
   /* =====================================================================
-     CENA 06 | 11–15 s — assinatura
+     CENA 06 — assinatura
      ===================================================================== */
+  const k11 = N("11");
   show("#bg6", 0);
-  tl.to("#bg6", { clipPath: "circle(2100px at 520px 470px)", duration: 0.6, ease: "inOut" }, 10.8);
-  cue("whoosh", 10.8, 0.9);
-  show("#s6", 10.9);
-  tl.fromTo("#s6-photo", { clipPath: "circle(0% at 50% 50%)" }, { clipPath: "circle(50% at 50% 50%)", duration: 0.6 }, 10.98);
-  tl.fromTo("#s6-photo img", { scale: 1.3 }, { scale: 1.06, duration: 0.9 }, 10.98);
-  tl.to("#s6-photo img", { scale: 1.0, duration: 3.1, ease: "none" }, 11.88);
-  tl.fromTo("#s6-ring", { drawSVG: "0%", rotation: -90, svgOrigin: "220 220" }, { drawSVG: "100%", duration: 0.8, ease: "inOut" }, 11.1);
-  rise("#s6 .s6-claims .ln", 11.32, { stagger: 0.16 });
-  cue("impact", 11.34, 0.7);
+  tl.to("#bg6", { clipPath: "circle(2100px at 520px 470px)", duration: 0.65, ease: "inOut" }, T56);
+  cue("whoosh", T56, 0.8);
+  show("#s6", T56 + 0.1);
+  tl.fromTo("#s6-photo", { clipPath: "circle(0% at 50% 50%)" }, { clipPath: "circle(50% at 50% 50%)", duration: 0.65 }, T56 + 0.18);
+  tl.fromTo("#s6-photo img", { scale: 1.3 }, { scale: 1.08, duration: 0.9 }, T56 + 0.18);
+  tl.to("#s6-photo img", { scale: 1.0, duration: DURATION - T56 - 1.08, ease: "none" }, T56 + 1.08);
+  tl.fromTo("#s6-ring", { drawSVG: "0%", rotation: -90, svgOrigin: "220 220" }, { drawSVG: "100%", duration: 0.9, ease: "inOut" }, T56 + 0.3);
+  const claims = document.querySelectorAll("#s6 .s6-claims .ln");
+  rise(claims[0], N("10") - 0.1);
+  rise(claims[1], N("10") + 1.4);
+  cue("impact", N("10") - 0.06, 0.45);
 
   tl.fromTo("#s6-logo", { clipPath: "inset(0% 100% 0% 0%)", y: 16 },
-    { clipPath: "inset(0% 0% 0% 0%)", y: 0, duration: 0.7, ease: "inOut" }, 11.9);
-  tl.fromTo("#s6-handle", { clipPath: "inset(0% 100% 0% 0%)" }, { clipPath: "inset(0% 0% 0% 0%)", duration: 0.5, ease: "power1.inOut" }, 12.4);
-  tl.fromTo("#s6-btn", { scale: 0.6, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.45, ease: "back.out(2)" }, 12.72);
+    { clipPath: "inset(0% 0% 0% 0%)", y: 0, duration: 0.8, ease: "inOut" }, k11 - 0.1);
+  tl.fromTo("#s6-handle", { clipPath: "inset(0% 100% 0% 0%)" }, { clipPath: "inset(0% 0% 0% 0%)", duration: 0.55, ease: "power1.inOut" }, k11 + 0.7);
+  tl.fromTo("#s6-btn", { scale: 0.6, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.45, ease: "back.out(2)" }, k11 + 1.05);
 
-  // toque no botão: Seguir → Seguindo
-  const TAP = 13.22;
+  const TAP = k11 + 1.6;
   tl.fromTo("#s6-tap", { scale: 0.3, opacity: 0 }, { scale: 0.3, opacity: 0.9, duration: 0.08, ease: "none" }, TAP - 0.08);
   tl.to("#s6-tap", { scale: 1.6, opacity: 0, duration: 0.5, ease: "power2.out" }, TAP);
   tl.to("#s6-btn", { scale: 0.92, duration: 0.09, ease: "power2.out" }, TAP);
@@ -243,12 +269,11 @@
   tl.to("#s6-btn .l-seguir", { opacity: 0, yPercent: -40, duration: 0.18 }, TAP + 0.04);
   tl.fromTo("#s6-btn .l-seguindo", { opacity: 0, yPercent: 40 }, { opacity: 1, yPercent: 0, duration: 0.26 }, TAP + 0.1);
   tl.fromTo("#s6-btn .l-seguindo path", { drawSVG: "0%" }, { drawSVG: "100%", duration: 0.25 }, TAP + 0.18);
-  cue("tap", TAP, 1);
+  cue("tap", TAP, 0.8);
 
-  rise("#s6 .s6-cta .ln", 13.5);
-  cue("signature", 13.62, 1);
+  rise("#s6 .s6-cta .ln", k11 + 1.95);
+  cue("signature", k11 + 2.6, 0.8);
 
-  // fecha a timeline em exatamente 15 s
   tl.set({}, {}, DURATION);
   if (Math.abs(tl.duration() - DURATION) > 1e-6) console.warn("duração inesperada", tl.duration());
 
@@ -294,14 +319,28 @@
     seek(frame); scrub.value = frame;
     out.value = `${(frame / FPS).toFixed(2).replace(".", ",")} s · quadro ${frame}`;
   };
+  // narração na prévia: gravação final se existir, senão a locução guia
+  const vozes = ROT.segmentos.map((sg) => {
+    const au = new Audio(`audio/narracao/${sg.id}.wav`);
+    au.onerror = () => { if (!au.src.includes("/guia/")) au.src = `audio/guia/${sg.id}.wav`; };
+    au.preload = "auto";
+    return { t: sg.inicio, au };
+  });
+  const syncVoz = (sec, tocando) => vozes.forEach((v) => {
+    const off = sec - v.t, dur = v.au.duration || 0;
+    if (tocando && off >= 0 && off < dur) {
+      if (v.au.paused) { v.au.currentTime = off; v.au.play().catch(() => {}); }
+    } else if (!v.au.paused) v.au.pause();
+  });
   const loop = (now) => {
     if (!playing) return;
     const f = f0 + ((now - t0) / 1000) * FPS;
     if (f >= FRAMES - 1) { draw(FRAMES - 1); setPlaying(false); return; }
-    draw(f); requestAnimationFrame(loop);
+    draw(f); syncVoz(f / FPS, true); requestAnimationFrame(loop);
   };
   const setPlaying = (p) => {
     playing = p; play.textContent = p ? "Pausar" : "Reproduzir";
+    if (!p) syncVoz(-1, false);
     if (p) { if (frame >= FRAMES - 1) frame = 0; f0 = frame; t0 = performance.now(); requestAnimationFrame(loop); }
   };
   play.onclick = () => setPlaying(!playing);

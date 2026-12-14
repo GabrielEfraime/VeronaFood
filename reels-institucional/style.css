@@ -78,6 +78,10 @@ body.render #stage { transform: none !important; }
 .ch-title { position: absolute; left: var(--L); top: 528px; font-size: 100px; font-weight: 800; line-height: 1.0; letter-spacing: -.04em; }
 .ch-sub { position: absolute; left: var(--L); top: 770px; font-size: 50px; font-weight: 600; letter-spacing: -.015em; }
 .ch-sub em { font-size: 58px; }
+.kwmask { position: relative; height: 1.45em; width: 820px; }
+.kw { position: absolute; left: 0; top: 0; white-space: nowrap; }
+.kw:not(.final)::before { content: ""; display: inline-block; width: 40px; height: 5px; border-radius: 3px; background: var(--rose); vertical-align: middle; margin: -6px 20px 0 0; }
+#s4 .kw:not(.final)::before { background: var(--champagne); }
 #s4 .ch-sub em { color: var(--champagne); }
 .info { position: absolute; left: var(--L); top: 900px; width: 800px; height: 560px; overflow: visible; }
 .st { fill: none; stroke: var(--champagne); stroke-width: 7; stroke-linecap: round; stroke-linejoin: round; }
