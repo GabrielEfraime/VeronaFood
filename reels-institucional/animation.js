@@ -15,7 +15,9 @@
   const ROT = window.ROTEIRO;
   const FPS = 60, DURATION = ROT.duracao, FRAMES = FPS * DURATION;
   const $ = (s) => document.querySelector(s);
-  const N = (id) => ROT.segmentos.find((s) => s.id === id).inicio;   // início da fala
+  const SEG = (id) => ROT.segmentos.find((s) => s.id === id);
+  const N = (id) => SEG(id).inicio;                                   // início da fala
+  const M = (id, palavra) => N(id) + ((SEG(id).marcas || {})[palavra] ?? 0); // início de uma palavra
 
   CustomEase.create("out", "M0,0 C0.16,1 0.3,1 1,1");
   CustomEase.create("inOut", "M0,0 C0.76,0 0.24,1 1,1");
@@ -100,20 +102,44 @@
   show("#s2", T12 + 0.18, T23 + 0.42);
   show("#bg2", 0, T23 + 0.8);
   tl.fromTo("#s2-photo", { clipPath: "circle(0% at 50% 50%)" }, { clipPath: "circle(50% at 50% 50%)", duration: 0.65 }, T12 + 0.22);
-  tl.fromTo("#s2-photo img", { scale: 1.32 }, { scale: 1.1, duration: 0.9 }, T12 + 0.22);
-  tl.to("#s2-photo img", { scale: 1.0, duration: D2 - 0.9, ease: "none" }, T12 + 1.12);
-  tl.fromTo(".s2-cam", { scale: 1.07, y: 14 }, { scale: 1.0, y: 0, duration: D2, ease: "power1.out" }, T12 + 0.2);
+  const s2a = T12 + 0.2, s2b = T23 + 0.3;           // cena 02 no ar
+  const kSeg = M("02", "segurança");
+  // foto: entrada com zoom, depois câmera lenta com deriva lateral (Ken Burns)
+  tl.fromTo("#s2-photo img", { scale: 1.32, xPercent: 0 }, { scale: 1.12, duration: 0.9 }, T12 + 0.22);
+  tl.to("#s2-photo img", { scale: 1.02, xPercent: -2.5, duration: kSeg - (T12 + 1.12), ease: "sine.inOut" }, T12 + 1.12);
+  tl.to("#s2-photo img", { scale: 1.1, xPercent: 1.5, duration: s2b - kSeg, ease: "sine.inOut" }, kSeg);
+  // câmera da composição: assenta na entrada; em "segurança dos alimentos" sobe e recua para abrir espaço à frase
+  tl.fromTo(".s2-cam", { scale: 1.07, y: 14 }, { scale: 1.0, y: 0, duration: kSeg - s2a, ease: "power1.out" }, s2a);
+  tl.to(".s2-cam", { scale: 0.94, y: -34, duration: 1.1, ease: "inOut" }, kSeg - 0.1);
+  tl.to(".s2-cam", { scale: 0.92, y: -40, duration: s2b - kSeg - 1.0, ease: "none" }, kSeg + 1.0);
+  // anel: traçado, texto, rotação contínua e satélite que percorre o anel em sentido contrário
   tl.fromTo("#s2-ring-line", { drawSVG: "0%" }, { drawSVG: "100%", duration: 0.8, ease: "inOut" }, T12 + 0.35);
   tl.fromTo("#s2-ring .ring-text", { opacity: 0 }, { opacity: 1, duration: 0.6 }, T12 + 0.5);
-  tl.fromTo("#s2-ring", { rotation: -40, transformOrigin: "50% 50%" }, { rotation: 70, duration: D2, ease: "none" }, T12 + 0.2);
+  tl.fromTo("#s2-ring", { rotation: -40, transformOrigin: "50% 50%" }, { rotation: 75, duration: s2b - s2a, ease: "none" }, s2a);
+  tl.fromTo("#s2-orbit", { drawSVG: "0%", opacity: 0 }, { drawSVG: "100%", opacity: 1, duration: 1.0, ease: "inOut" }, T12 + 0.6);
+  tl.fromTo("#s2-orbit", { rotation: 0, svgOrigin: "380 380" }, { rotation: -160, svgOrigin: "380 380", duration: s2b - s2a, ease: "none" }, s2a);
+  tl.fromTo("#s2-sat", { rotation: 0, svgOrigin: "380 380", opacity: 0 }, { rotation: -330, svgOrigin: "380 380", duration: s2b - s2a, ease: "none" }, s2a);
+  tl.to("#s2-sat", { opacity: 1, duration: 0.4 }, T12 + 1.0);
+  // as palavras do anel acendem uma a uma enquanto a frase é dita
+  tl.set("#s2-ring tspan", { fillOpacity: 0.42 }, 0);
+  ["q", "s", "c"].forEach((w, i) => {
+    const t = kSeg + i * 0.55;
+    tl.to(`#s2-ring .w-${w}`, { fillOpacity: 1, duration: 0.3 }, t);
+    tl.to(`#s2-ring .w-${w}`, { fillOpacity: 0.42, duration: 0.6 }, t + 0.9);
+  });
+  tl.to("#s2-ring tspan", { fillOpacity: 1, duration: 0.5 }, N("03") + 1.6);
 
-  rise("#s2 .name", N("02") + 0.45);
-  cue("impact", N("02") + 0.48, 0.45);
-  rise("#s2 .role", N("02") + 1.9);
-  tl.fromTo("#s2-rule", { scaleX: 0 }, { scaleX: 1, duration: 0.5 }, N("02") + 2.2);
-  rise("#s2 .tagline .ln", N("03") - 0.1, { stagger: 0.5 });
+  // nome letra a letra, cargo com abertura de espaçamento
+  tl.fromTo("#s2 .name .nc", { yPercent: 120, opacity: 0 }, { yPercent: 0, opacity: 1, duration: 0.55, stagger: 0.03 }, M("02", "Bárbara") - 0.2);
+  cue("impact", M("02", "Bárbara") - 0.16, 0.45);
+  tl.fromTo("#s2 .role", { yPercent: 140, letterSpacing: "0.45em", opacity: 0 }, { yPercent: 0, letterSpacing: "0.15em", opacity: 0.88, duration: 0.9 }, M("02", "nutricionista") - 0.15);
+  tl.fromTo("#s2-rule", { scaleX: 0 }, { scaleX: 1, duration: 0.5 }, M("02", "nutricionista") + 0.4);
+  // "Segurança dos alimentos é coisa séria."
+  rise("#s2 .tagline .ln", N("03") - 0.1, { stagger: 0.45 });
+  tl.fromTo("#s2-ul", { scaleX: 0 }, { scaleX: 1, duration: 0.6, ease: "inOut" }, N("03") + 1.2);
 
   sink(["#s2 .tagline .ln", "#s2 .role", "#s2 .name"], T23 - 0.15);
+  tl.to("#s2-ul", { scaleX: 0, transformOrigin: "100% 50%", duration: 0.25, ease: "in" }, T23 - 0.15);
   tl.to("#s2-rule", { scaleX: 0, transformOrigin: "100% 50%", duration: 0.3, ease: "in" }, T23 - 0.15);
   tl.to("#s2-ring", { opacity: 0, scale: 0.86, transformOrigin: "50% 50%", duration: 0.32, ease: "in" }, T23 - 0.1);
   tl.to("#s2-photo", { clipPath: "circle(0% at 50% 50%)", duration: 0.34, ease: "in" }, T23 - 0.08);
@@ -147,7 +173,7 @@
   show("#bg3", 0, T34 + 0.8);
   tl.to("#bg3", { clipPath: "circle(1500px at 520px 710px)", duration: 0.6, ease: "inOut" }, T23 + 0.18);
   enterChapter("#s3", N("04"));
-  keywords("#s3", [k5 - 0.05, k5 + 0.95, k5 + 1.95, k5 + 3.0]);
+  keywords("#s3", [k5 - 0.05, M("05", "temperatura") - 0.05, M("05", "inspeção") - 0.05, M("05", "para")]);
   tl.fromTo("#s3-board > rect", { drawSVG: "0%", fillOpacity: 0 }, { drawSVG: "100%", fillOpacity: 1, duration: 0.6, ease: "inOut", stagger: 0.1 }, N("04") + 0.3);
   tl.fromTo("#s3-board .box", { drawSVG: "0%" }, { drawSVG: "100%", duration: 0.35, stagger: 0.08 }, N("04") + 0.55);
   tl.fromTo("#s3-board .bar, #s3-board .bar2", { drawSVG: "0%" }, { drawSVG: "100%", duration: 0.4, stagger: 0.05 }, N("04") + 0.6);
@@ -164,15 +190,16 @@
     cue("click", t, 0.55);
   });
   // "temperatura": o mercúrio sobe até a faixa de controle
-  tl.fromTo("#s3-thermo .band", { scaleY: 0, transformOrigin: "50% 100%" }, { scaleY: 1, duration: 0.4 }, k5 + 0.9);
-  tl.to("#s3-merc", { attr: { y: 200, height: 260 }, duration: 0.9, ease: "power2.inOut" }, k5 + 0.95);
-  tl.to("#s3-merc", { attr: { y: 210, height: 250 }, duration: 0.8, ease: "sine.inOut", repeat: 3, yoyo: true }, k5 + 1.9);
+  const kT = M("05", "temperatura"), kI = M("05", "inspeção");
+  tl.fromTo("#s3-thermo .band", { scaleY: 0, transformOrigin: "50% 100%" }, { scaleY: 1, duration: 0.4 }, kT - 0.05);
+  tl.to("#s3-merc", { attr: { y: 200, height: 260 }, duration: 0.9, ease: "power2.inOut" }, kT);
+  tl.to("#s3-merc", { attr: { y: 210, height: 250 }, duration: 0.8, ease: "sine.inOut", repeat: 3, yoyo: true }, kT + 0.95);
   // "inspeção": a lupa percorre os itens
   tl.fromTo("#s3-lens", { x: 300, y: 70, opacity: 0, scale: 0.7, transformOrigin: "50% 50%" },
-    { x: 300, y: 150, opacity: 1, scale: 1, duration: 0.45 }, k5 + 1.9);
-  tl.to("#s3-lens", { y: 280, duration: 0.4, ease: "inOut" }, k5 + 2.4);
-  tl.to("#s3-lens", { y: 410, duration: 0.4, ease: "inOut" }, k5 + 2.85);
-  tl.to("#s3-lens", { y: 215, x: 280, duration: 1.4, ease: "sine.inOut" }, k5 + 3.4);
+    { x: 300, y: 150, opacity: 1, scale: 1, duration: 0.45 }, kI - 0.1);
+  tl.to("#s3-lens", { y: 280, duration: 0.4, ease: "inOut" }, kI + 0.4);
+  tl.to("#s3-lens", { y: 410, duration: 0.4, ease: "inOut" }, kI + 0.85);
+  tl.to("#s3-lens", { y: 215, x: 280, duration: 1.6, ease: "sine.inOut" }, kI + 1.4);
   drift("#s3 .info", N("04"), T34);
   exitChapter("#s3", T34 - 0.15);
 
@@ -183,7 +210,7 @@
   tl.to("#d2", { y: -2 * DH, duration: 0.55, ease: "inOut" }, T34 + 0.05);
   tl.to("#num-line", { backgroundColor: "#F5EDE4", duration: 0.3 }, T34 + 0.05);
   enterChapter("#s4", N("06"));
-  keywords("#s4", [k7 - 0.05, k7 + 1.05, k7 + 2.8]);
+  keywords("#s4", [k7 - 0.05, M("07", "Manual") + 0.1, M("07", "seu") - 0.05]);
   tl.fromTo("#s4-docs > g", { y: 40, opacity: 0 }, { y: 0, opacity: 1, duration: 0.45, stagger: 0.06 }, N("06") + 0.35);
   tl.fromTo("#s4-doc1 .bar", { drawSVG: "0%" }, { drawSVG: "100%", duration: 0.4 }, N("06") + 0.6);
   // "Documentação": os documentos se abrem em leque e os itens são conferidos
@@ -199,13 +226,13 @@
   });
   // "Boas Práticas": o manual entra
   tl.fromTo("#s4-manual", { x: -90, rotation: -6, opacity: 0, svgOrigin: "125 400" },
-    { x: 0, rotation: 0, opacity: 1, duration: 0.65 }, k7 + 1.0);
+    { x: 0, rotation: 0, opacity: 1, duration: 0.65 }, M("07", "Manual") - 0.1);
   // "preparado": selo
   tl.fromTo("#s4-seal", { x: 640, y: 430, scale: 1.7, opacity: 0, transformOrigin: "50% 50%" },
-    { scale: 1, opacity: 1, duration: 0.34, ease: "back.out(2.2)" }, k7 + 3.3);
-  tl.fromTo("#s4-seal .seal-ck", { drawSVG: "0%" }, { drawSVG: "100%", duration: 0.25 }, k7 + 3.45);
-  tl.fromTo("#s4-seal .seal-in", { rotation: -60, transformOrigin: "50% 50%" }, { rotation: 30, duration: 2.0, ease: "power1.out" }, k7 + 3.3);
-  cue("impact", k7 + 3.34, 0.45);
+    { scale: 1, opacity: 1, duration: 0.34, ease: "back.out(2.2)" }, M("07", "preparado"));
+  tl.fromTo("#s4-seal .seal-ck", { drawSVG: "0%" }, { drawSVG: "100%", duration: 0.25 }, M("07", "preparado") + 0.15);
+  tl.fromTo("#s4-seal .seal-in", { rotation: -60, transformOrigin: "50% 50%" }, { rotation: 30, duration: 2.0, ease: "power1.out" }, M("07", "preparado"));
+  cue("impact", M("07", "preparado") + 0.04, 0.45);
   drift("#s4 .info", N("06"), T45);
   exitChapter("#s4", T45 - 0.15);
 
@@ -216,12 +243,11 @@
   tl.to("#d2", { y: -3 * DH, duration: 0.55, ease: "inOut" }, T45 + 0.05);
   tl.to("#num-line", { backgroundColor: "#B86A7A", duration: 0.3 }, T45 + 0.05);
   enterChapter("#s5", N("08"));
-  rise("#s5 .ch-sub .ln", k9 + 2.7);
+  rise("#s5 .ch-sub .ln", M("09", "conhecimento") - 0.05);
   tl.set("#s5 .drop", { y: -14, opacity: 0 }, 0);
   tl.set("#s5 .cardck path", { drawSVG: "0%" }, 0);
   // cada linha entra quando o item é falado: higiene, uniforme, procedimentos
-  [["#s5-c1", 0], ["#s5-c2", 0.72], ["#s5-c3", 1.5]].forEach(([c, o], i) => {
-    const t = k9 + o;
+  [["#s5-c1", k9], ["#s5-c2", M("09", "uniforme")], ["#s5-c3", M("09", "procedimentos")]].forEach(([c, t], i) => {
     tl.fromTo(c, { y: 60, opacity: 0 }, { y: 0, opacity: 1, duration: 0.5 }, t - 0.3);
     tl.fromTo(`${c} .st`, { drawSVG: "0%" }, { drawSVG: "100%", duration: 0.5, stagger: 0.03, ease: "inOut" }, t - 0.25);
     tl.fromTo(`${c} .label`, { opacity: 0, x: -24 }, { opacity: 1, x: 0, duration: 0.45 }, t - 0.2);
@@ -252,7 +278,7 @@
   tl.fromTo("#s6-ring", { drawSVG: "0%", rotation: -90, svgOrigin: "220 220" }, { drawSVG: "100%", duration: 0.9, ease: "inOut" }, T56 + 0.3);
   const claims = document.querySelectorAll("#s6 .s6-claims .ln");
   rise(claims[0], N("10") - 0.1);
-  rise(claims[1], N("10") + 1.4);
+  rise(claims[1], M("10", "Mais confiança") - 0.1);
   cue("impact", N("10") - 0.06, 0.45);
 
   tl.fromTo("#s6-logo", { clipPath: "inset(0% 100% 0% 0%)", y: 16 },
@@ -260,7 +286,7 @@
   tl.fromTo("#s6-handle", { clipPath: "inset(0% 100% 0% 0%)" }, { clipPath: "inset(0% 0% 0% 0%)", duration: 0.55, ease: "power1.inOut" }, k11 + 0.7);
   tl.fromTo("#s6-btn", { scale: 0.6, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.45, ease: "back.out(2)" }, k11 + 1.05);
 
-  const TAP = k11 + 1.6;
+  const TAP = M("11", "Proteja") - 0.45;
   tl.fromTo("#s6-tap", { scale: 0.3, opacity: 0 }, { scale: 0.3, opacity: 0.9, duration: 0.08, ease: "none" }, TAP - 0.08);
   tl.to("#s6-tap", { scale: 1.6, opacity: 0, duration: 0.5, ease: "power2.out" }, TAP);
   tl.to("#s6-btn", { scale: 0.92, duration: 0.09, ease: "power2.out" }, TAP);
@@ -271,7 +297,7 @@
   tl.fromTo("#s6-btn .l-seguindo path", { drawSVG: "0%" }, { drawSVG: "100%", duration: 0.25 }, TAP + 0.18);
   cue("tap", TAP, 0.8);
 
-  rise("#s6 .s6-cta .ln", k11 + 1.95);
+  rise("#s6 .s6-cta .ln", M("11", "Proteja") - 0.1);
   cue("signature", k11 + 2.6, 0.8);
 
   tl.set({}, {}, DURATION);
