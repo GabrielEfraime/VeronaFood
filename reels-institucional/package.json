@@ -7,6 +7,7 @@
     "render": "node render/render.js",
     "render:audio": "node render/render.js --audio-only",
     "quadros": "node render/render.js --stills",
+    "locucao": "python3 audio/locucao_edge.py",
     "locucao-guia": "python3 audio/locucao_guia.py",
     "qa": "python3 render/qa.py output/verona-food-reels-45s.mp4 45"
   },

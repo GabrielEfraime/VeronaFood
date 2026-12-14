@@ -4,7 +4,7 @@ Vídeo de apresentação da VeronaFood Consultoria para Instagram Reels, com nar
 
 **Arquivo final:** [`output/verona-food-reels-45s.mp4`](output/verona-food-reels-45s.mp4)
 
-> **A narração atual é uma locução guia sintética**, gerada só para marcar tempo e ritmo. Ela não é a voz final. Veja [Narração](#narração).
+> **A narração é sintética** (voz neural Thalita). Veja [Narração](#narração) para trocar por uma gravação real.
 
 | | |
 |---|---|
@@ -44,7 +44,7 @@ animation.js          timeline GSAP de 45 s e controles de prévia
 audio/roteiro.js      textos e tempos da narração (fonte única dos tempos)
 audio/guia/           locução guia sintética, um WAV por fala
 audio/narracao/       onde entra a gravação final (instruções no LEIA-ME)
-audio/locucao_guia.py gera a locução guia
+audio/locucao_edge.py gera a narração (Thalita); locucao_google.py e locucao_guia.py são alternativas
 assets/fotos/         foto da Bárbara (original, sem edição)
 assets/logos/         logos do pacote VeronaFood_Alimentos (versão champagne)
 assets/fonts/         Montserrat e Playfair Display Italic (SIL OFL) em woff2
@@ -97,11 +97,13 @@ python3 render/qa.py output/verona-food-reels-45s.mp4 45   # confere especifica�
 
 ## Narração
 
-A voz que está no vídeo é sintética, gerada com o Piper (voz `pt-br-edresson-low`, masculina, 16 kHz), a única voz em português que consegui obter neste ambiente. Ela tem limitações audíveis: timbre robótico e vogais nasais aproximadas (o modelo não tem o fonema nasal; "ã" e "õ" saem como vogal + "ng"). **Não publique com ela.** Serve para aprovar texto, ritmo e sincronia.
+A voz do vídeo é sintética: **Thalita** (`pt-BR-ThalitaMultilingualNeural`), voz neural da Microsoft, 5% mais lenta que o padrão. Foi gerada com `edge-tts`, que usa o serviço de leitura em voz alta do navegador Edge. Ele é gratuito e não pede chave, mas não é uma API oficial com garantia: o áudio já gerado fica em `audio/guia/` e não depende do serviço.
 
-Para a versão final, grave as 11 falas e coloque em `audio/narracao/` (tabela com textos e tempos máximos em [`audio/narracao/LEIA-ME.md`](audio/narracao/LEIA-ME.md)). Depois, `node render/render.js --audio-only` refaz o áudio em segundos, sem renderizar o vídeo. O ideal é a própria Bárbara gravar, pela autenticidade; um locutor profissional também funciona.
+Para regenerar depois de mudar o texto: `pip install edge-tts soundfile` e `python3 audio/locucao_edge.py [voz] [velocidade]`. O script grava `audio/guia/NN.wav`, avisa se alguma fala passa da janela e regrava em `audio/roteiro.js` as **marcas** (o segundo em que cada palavra-chave é dita). A animação usa essas marcas, então depois de regenerar é preciso renderizar o vídeo de novo.
 
-Para regenerar a guia depois de mudar o texto: `pip install piper-tts`, baixe a voz em `https://github.com/rhasspy/piper/releases/download/v0.0.2/voice-pt-br-edresson-low.tar.gz` e rode `python3 audio/locucao_guia.py caminho/pt-br-edresson-low.onnx`.
+Alternativas no mesmo formato: `audio/locucao_google.py` (Google Cloud TTS, exige chave de API) e `audio/locucao_guia.py` (Kokoro, modelo aberto, roda offline, menos natural).
+
+Para usar uma gravação real (o ideal é a própria Bárbara), coloque as 11 falas em `audio/narracao/` (textos e tempos em [`audio/narracao/LEIA-ME.md`](audio/narracao/LEIA-ME.md)) e rode `node render/render.js --audio-only`. Com voz gravada, confira se as palavras-chave continuam caindo junto das animações; se não, ajuste as `marcas` no roteiro e renderize de novo.
 
 ## Decisões e pendências
 
