@@ -1,0 +1,18 @@
+{
+  "name": "veronafood-reels-reconstrucao",
+  "version": "2.0.0",
+  "private": true,
+  "description": "Reels Verona Food reconstruído: 1080x1920, 25 s, 60 fps, HTML/CSS/GSAP, render quadro a quadro.",
+  "scripts": {
+    "imagens": "python3 tools/preparar_imagens.py",
+    "trilha": "python3 audio/trilha.py",
+    "locucao": "python3 audio/locucao.py",
+    "render": "node render/render.js",
+    "render:audio": "node render/render.js --audio-only",
+    "quadros": "node render/render.js --stills",
+    "qa": "python3 render/qa.py output/verona-food-reels-25s.mp4 25"
+  },
+  "dependencies": {
+    "playwright-core": "^1.66.0"
+  }
+}
