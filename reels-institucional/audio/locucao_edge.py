@@ -25,9 +25,9 @@ SR = 24000
 out = os.path.join(here, "guia"); os.makedirs(out, exist_ok=True)
 palavras = lambda s: re.findall(r"[\wÀ-ÿ]+", s)
 
-async def fala(texto):
+async def fala(texto, rate):
     mp3, bounds = b"", []
-    c = edge_tts.Communicate(texto, voz, rate=vel, boundary="WordBoundary", proxy=proxy)
+    c = edge_tts.Communicate(texto, voz, rate=rate, boundary="WordBoundary", proxy=proxy)
     async for ch in c.stream():
         if ch["type"] == "audio": mp3 += ch["data"]
         elif ch["type"] == "WordBoundary": bounds.append(ch["offset"] / 1e7)
@@ -40,7 +40,7 @@ async def main():
     for seg in roteiro["segmentos"]:
         texto = seg["texto_fala"]
         for a, b in FONETICA.items(): texto = texto.replace(a, b)
-        a, bounds = await fala(texto)
+        a, bounds = await fala(texto, seg.get("velocidade", vel))  # velocidade por fala, se houver
         idx = np.where(np.abs(a) > 0.006)[0]
         ini = max(0, idx[0] - int(0.01 * SR)); a = a[ini: min(len(a), idx[-1] + int(0.15 * SR))]
         for m in seg.get("marcas", {}):
