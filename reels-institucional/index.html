@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VeronaFood — Reels institucional (15 s)</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div id="viewport">
+<div id="stage" aria-label="Vídeo institucional VeronaFood Consultoria">
+
+  <!-- ============ FUNDOS ============ -->
+  <div class="bg bg-black" id="bg1"></div>
+  <div class="bg bg-wine"  id="bg2"></div>
+  <div class="bg bg-black" id="bg3"></div>
+  <div class="bg bg-wine"  id="bg4"></div>
+  <div class="bg bg-black" id="bg5"></div>
+  <div class="bg bg-wine"  id="bg6"></div>
+
+  <!-- ============ CENA 01 | 0–2 s ============ -->
+  <section class="scene" id="s1">
+    <svg class="full" viewBox="0 0 1080 1920" aria-hidden="true">
+      <g id="s1-mark">
+        <!-- forma única: linha -> cápsula -> arco do símbolo (MorphSVG) -->
+        <path id="s1-shape" fill="#F5EDE4" d=""/>
+        <g id="s1-cutlery">
+          <path fill="#F5EDE4" d="M89 60Q91 56 93 60L97 111Q97 115 100 115Q103 115 103 111L105 60Q107 56 109 60L111 111Q111 115 114 115Q117 115 117 111L119 60Q121 56 123 60L125 111Q125 115 128 115Q131 115 131 111L133 60Q135 56 137 60L140 119Q140 131 128 139Q121 144 121 152L122 207L104 217L106 152Q106 144 99 139Q88 132 88 119Z"/>
+          <path fill="#F5EDE4" d="M185 55Q190 52 190 59V169Q178 170 168 177L168 168Q155 160 155 138C154 106 165 72 185 55Z"/>
+        </g>
+        <path id="s1-leaf" fill="#8B1E3F" d="M26 229C66 241 108 225 145 200C184 174 224 166 276 185C240 226 204 246 142 240C181 228 205 204 246 193C207 196 178 216 147 231C105 250 58 250 26 229Z"/>
+      </g>
+    </svg>
+    <h1 class="s1-title">
+      <span class="mask"><span class="ln">Seu negócio</span></span>
+      <span class="mask"><span class="ln">está realmente</span></span>
+      <span class="mask mask-serif"><span class="ln serif accent" id="s1-seguro"><span class="ch">s</span><span class="ch">e</span><span class="ch">g</span><span class="ch">u</span><span class="ch">r</span><span class="ch">o</span><span class="ch">?</span></span></span>
+    </h1>
+  </section>
+
+  <!-- ============ CENA 02 | 2–5 s ============ -->
+  <section class="scene" id="s2">
+    <div class="s2-cam">
+      <svg class="ring" id="s2-ring" viewBox="0 0 760 760" aria-hidden="true">
+        <defs><path id="ringPath" d="M380 380 m-342 0 a342 342 0 1 1 684 0 a342 342 0 1 1 -684 0"/></defs>
+        <circle cx="380" cy="380" r="312" class="ring-line" id="s2-ring-line"/>
+        <text class="ring-text"><textPath href="#ringPath" startOffset="0">QUALIDADE  •  SEGURANÇA  •  CONFIANÇA  •  QUALIDADE  •  SEGURANÇA  •  CONFIANÇA  •</textPath></text>
+      </svg>
+      <div class="photo-circle" id="s2-photo">
+        <img src="assets/fotos/barbara-pontes.jpg" alt="Bárbara Pontes, nutricionista">
+      </div>
+    </div>
+    <div class="s2-text">
+      <div class="mask"><h2 class="ln name">Bárbara Pontes</h2></div>
+      <div class="mask"><p class="ln role">Nutricionista e consultora</p></div>
+      <div class="rule" id="s2-rule"></div>
+      <p class="tagline">
+        <span class="mask"><span class="ln">Segurança dos alimentos</span></span>
+        <span class="mask"><span class="ln">é <em class="serif accent">coisa séria.</em></span></span>
+      </p>
+    </div>
+  </section>
+
+  <!-- ============ CAPÍTULOS 01–03 | 5–11 s ============ -->
+  <!-- número persistente: conta 00 -> 01 -> 02 -> 03 entre as cenas -->
+  <div class="chapter-num" id="num" aria-hidden="true">
+    <span class="digit"><span class="strip" id="d1"><i>0</i></span></span><span class="digit"><span class="strip" id="d2"><i>0</i><i>1</i><i>2</i><i>3</i></span></span>
+  </div>
+  <div class="num-line" id="num-line"></div>
+
+  <section class="scene chapter" id="s3">
+    <h2 class="ch-title"><span class="mask"><span class="ln">Controle de</span></span><span class="mask"><span class="ln">qualidade</span></span></h2>
+    <p class="ch-sub"><span class="mask"><span class="ln">Processos mais <em class="serif accent">seguros.</em></span></span></p>
+    <svg class="info" viewBox="0 0 800 560" aria-hidden="true">
+      <!-- prancheta / checklist -->
+      <g id="s3-board">
+        <rect class="st" x="4" y="30" width="420" height="520" rx="28"/>
+        <rect class="st fillbg" x="132" y="6" width="164" height="54" rx="18"/>
+        <g class="row" id="s3-r1"><rect class="st box" x="52" y="128" width="58" height="58" rx="12"/><path class="ck" d="M64 158 L77 172 L100 142"/><line class="st bar" x1="140" y1="148" x2="370" y2="148"/><line class="st bar2" x1="140" y1="174" x2="300" y2="174"/></g>
+        <g class="row" id="s3-r2"><rect class="st box" x="52" y="258" width="58" height="58" rx="12"/><path class="ck" d="M64 288 L77 302 L100 272"/><line class="st bar" x1="140" y1="278" x2="370" y2="278"/><line class="st bar2" x1="140" y1="304" x2="270" y2="304"/></g>
+        <g class="row" id="s3-r3"><rect class="st box" x="52" y="388" width="58" height="58" rx="12"/><path class="ck" d="M64 418 L77 432 L100 402"/><line class="st bar" x1="140" y1="408" x2="370" y2="408"/><line class="st bar2" x1="140" y1="434" x2="320" y2="434"/></g>
+      </g>
+      <!-- termômetro: faixa de controle, sem valores inventados -->
+      <g id="s3-thermo">
+        <rect class="band" x="510" y="150" width="96" height="130" rx="10"/>
+        <path class="st" id="s3-thermo-body" d="M534 80 a24 24 0 0 1 48 0 V410 a52 52 0 1 1 -48 0 Z"/>
+        <g class="ticks"><line x1="596" y1="120" x2="622" y2="120"/><line x1="596" y1="180" x2="614" y2="180"/><line x1="596" y1="240" x2="622" y2="240"/><line x1="596" y1="300" x2="614" y2="300"/><line x1="596" y1="360" x2="622" y2="360"/></g>
+        <circle class="merc" cx="558" cy="456" r="34"/>
+        <rect class="merc" id="s3-merc" x="548" y="200" width="20" height="260" rx="10"/>
+      </g>
+      <!-- lupa de inspeção -->
+      <g id="s3-lens">
+        <circle class="st" cx="0" cy="0" r="62"/>
+        <line class="st" x1="44" y1="44" x2="96" y2="96" stroke-width="14"/>
+      </g>
+    </svg>
+  </section>
+
+  <section class="scene chapter" id="s4">
+    <h2 class="ch-title"><span class="mask"><span class="ln">Adequação</span></span><span class="mask"><span class="ln">sanitária</span></span></h2>
+    <p class="ch-sub"><span class="mask"><span class="ln">Seu negócio <em class="serif">preparado.</em></span></span></p>
+    <svg class="info" viewBox="0 0 800 560" aria-hidden="true">
+      <g id="s4-docs">
+        <g id="s4-doc3"><rect class="st fillbg" x="250" y="40" width="330" height="440" rx="22"/></g>
+        <g id="s4-doc2"><rect class="st fillbg" x="250" y="40" width="330" height="440" rx="22"/></g>
+        <g id="s4-doc1">
+          <rect class="st fillbg" x="250" y="40" width="330" height="440" rx="22"/>
+          <line class="st bar" x1="292" y1="104" x2="470" y2="104" stroke-width="12"/>
+          <g class="drow" id="s4-l1"><path class="ck" d="M292 176 L304 188 L324 162"/><line class="st bar2" x1="346" y1="176" x2="536" y2="176"/></g>
+          <g class="drow" id="s4-l2"><path class="ck" d="M292 246 L304 258 L324 232"/><line class="st bar2" x1="346" y1="246" x2="510" y2="246"/></g>
+          <g class="drow" id="s4-l3"><path class="ck" d="M292 316 L304 328 L324 302"/><line class="st bar2" x1="346" y1="316" x2="530" y2="316"/></g>
+          <g class="drow" id="s4-l4"><path class="ck" d="M292 386 L304 398 L324 372"/><line class="st bar2" x1="346" y1="386" x2="490" y2="386"/></g>
+        </g>
+      </g>
+      <!-- manual de boas práticas -->
+      <g id="s4-manual">
+        <rect class="cover" x="0" y="250" width="250" height="300" rx="16"/>
+        <rect class="spine" x="0" y="250" width="26" height="300" rx="8"/>
+        <text class="cover-t" x="48" y="330">MANUAL</text>
+        <text class="cover-t" x="48" y="368">DE BOAS</text>
+        <text class="cover-t" x="48" y="406">PRÁTICAS</text>
+        <line class="cover-l" x1="48" y1="440" x2="210" y2="440"/>
+      </g>
+      <!-- selo de verificação (sem texto de certificação) -->
+      <g id="s4-seal">
+        <circle class="seal" cx="0" cy="0" r="82"/>
+        <circle class="seal-in" cx="0" cy="0" r="64"/>
+        <path class="seal-ck" d="M-30 2 L-8 24 L34 -22"/>
+      </g>
+    </svg>
+  </section>
+
+  <section class="scene chapter" id="s5">
+    <h2 class="ch-title"><span class="mask"><span class="ln">Equipes</span></span><span class="mask"><span class="ln">capacitadas</span></span></h2>
+    <p class="ch-sub"><span class="mask"><span class="ln">Conhecimento na <em class="serif accent">prática.</em></span></span></p>
+    <div class="cards">
+      <div class="card" id="s5-c1">
+        <svg viewBox="0 0 160 160" aria-hidden="true">
+          <!-- torneira e água corrente -->
+          <path class="st" d="M62 30 H98 M80 30 V50"/>
+          <path class="st" d="M18 42 V84"/>
+          <path class="st" d="M18 50 H98 C114 50 124 60 124 76 V90"/>
+          <path class="st" d="M18 76 H94 C99 76 102 79 102 84 V90"/>
+          <path class="st" d="M102 90 H124"/>
+          <path class="drop" d="M113 100 C119 110 122 115 122 119 a9 9 0 0 1 -18 0 C104 115 107 110 113 100Z"/>
+          <path class="drop d2" d="M113 126 C117 133 119 136 119 139 a6 6 0 0 1 -12 0 C107 136 109 133 113 126Z"/>
+          <path class="st" d="M40 152 C40 132 186 132 186 152" transform="translate(-33 0)"/>
+        </svg>
+        <span class="label">Higiene das mãos</span><svg class="cardck" viewBox="0 0 48 48" aria-hidden="true"><path d="M10 25 L20 35 L39 13"/></svg>
+      </div>
+      <div class="card" id="s5-c2">
+        <svg viewBox="0 0 160 160" aria-hidden="true">
+          <!-- touca / chapéu de cozinha -->
+          <path class="st" d="M44 104 C20 100 14 70 34 58 C38 34 66 26 80 40 C94 26 122 34 126 58 C146 70 140 100 116 104 Z"/>
+          <path class="st" d="M44 104 L46 140 L114 140 L116 104"/>
+          <line class="st" x1="62" y1="116" x2="62" y2="130"/><line class="st" x1="80" y1="116" x2="80" y2="130"/><line class="st" x1="98" y1="116" x2="98" y2="130"/>
+        </svg>
+        <span class="label">Uniforme e touca</span><svg class="cardck" viewBox="0 0 48 48" aria-hidden="true"><path d="M10 25 L20 35 L39 13"/></svg>
+      </div>
+      <div class="card" id="s5-c3">
+        <svg viewBox="0 0 160 160" aria-hidden="true">
+          <!-- procedimento passo a passo -->
+          <circle class="st" cx="34" cy="38" r="16"/><line class="st" x1="64" y1="38" x2="136" y2="38"/>
+          <circle class="st" cx="34" cy="84" r="16"/><line class="st" x1="64" y1="84" x2="124" y2="84"/>
+          <circle class="st" cx="34" cy="130" r="16"/><line class="st" x1="64" y1="130" x2="132" y2="130"/>
+          <path class="st" d="M34 54 V68 M34 100 V114"/>
+        </svg>
+        <span class="label">Procedimentos padrão</span><svg class="cardck" viewBox="0 0 48 48" aria-hidden="true"><path d="M10 25 L20 35 L39 13"/></svg>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ CENA 06 | 11–15 s ============ -->
+  <section class="scene" id="s6">
+    <svg class="ring6" viewBox="0 0 440 440" aria-hidden="true"><circle id="s6-ring" cx="220" cy="220" r="212"/></svg>
+    <div class="photo-circle sm" id="s6-photo">
+      <img src="assets/fotos/barbara-pontes.jpg" alt="Bárbara Pontes, nutricionista">
+    </div>
+    <div class="s6-claims">
+      <div class="mask"><p class="ln">Mais <em class="serif">segurança.</em></p></div>
+      <div class="mask"><p class="ln">Mais <em class="serif">confiança.</em></p></div>
+    </div>
+    <div class="s6-logo" id="s6-logo">
+      <img src="assets/logos/horizontal_cream.svg" alt="VeronaFood Consultoria de Alimentos">
+    </div>
+    <div class="s6-follow">
+      <span class="handle" id="s6-handle">@veronafood.consultoria</span>
+      <div class="btn-wrap">
+      <button class="follow" id="s6-btn" type="button">
+        <span class="lbl l-seguir">Seguir</span>
+        <span class="lbl l-seguindo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12.5 L9.5 18 L20 6.5"/></svg>Seguindo</span>
+      </button>
+      <span class="tap" id="s6-tap"></span>
+      </div>
+    </div>
+    <p class="s6-cta"><span class="mask"><span class="ln">Proteja o seu <em class="serif">negócio.</em></span></span></p>
+  </section>
+
+  <!-- transições -->
+  <div class="wipe" id="wipe"></div>
+  <div class="grain" aria-hidden="true"></div>
+
+  <!-- prévia: áreas de segurança e simulação da interface (nunca no vídeo exportado) -->
+  <div class="safe" id="safe" hidden></div>
+  <div class="ig" id="ig" hidden>
+    <div class="ig-top"><b>Reels</b><span class="ig-cam"></span></div>
+    <div class="ig-rail"><span></span><span></span><span></span><span></span><span class="ig-disc"></span></div>
+    <div class="ig-bottom">
+      <div class="ig-user"><span class="ig-av"></span><b>veronafood.consultoria</b><span class="ig-btn">Seguir</span></div>
+      <p class="ig-cap">Segurança dos alimentos é coisa séria… mais</p>
+      <p class="ig-audio">♫ Áudio original</p>
+    </div>
+    <div class="ig-nav"></div>
+  </div>
+</div>
+</div>
+
+<!-- controles de prévia -->
+<div id="controls" hidden>
+  <button id="c-play" type="button">Reproduzir</button>
+  <button id="c-restart" type="button">Reiniciar</button>
+  <input id="c-scrub" type="range" min="0" max="900" step="1" value="0" aria-label="Quadro">
+  <output id="c-time">0,00 s · quadro 0</output>
+  <label><input type="checkbox" id="c-safe"> Áreas de segurança</label>
+  <label><input type="checkbox" id="c-ig"> Interface do Reels</label>
+</div>
+
+<script src="vendor/gsap/gsap.min.js"></script>
+<script src="vendor/gsap/CustomEase.min.js"></script>
+<script src="vendor/gsap/DrawSVGPlugin.min.js"></script>
+<script src="vendor/gsap/MorphSVGPlugin.min.js"></script>
+<script src="animation.js"></script>
+</body>
+</html>

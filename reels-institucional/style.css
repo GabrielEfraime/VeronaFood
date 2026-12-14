@@ -1,0 +1,156 @@
+/* VeronaFood — Reels institucional 1080 × 1920
+   Paleta do pacote de identidade (VeronaFood_Alimentos/07_Guide). */
+
+@font-face { font-family: "Montserrat"; font-weight: 500; font-display: block; src: url(assets/fonts/montserrat-latin-500-normal.woff2) format("woff2"); }
+@font-face { font-family: "Montserrat"; font-weight: 600; font-display: block; src: url(assets/fonts/montserrat-latin-600-normal.woff2) format("woff2"); }
+@font-face { font-family: "Montserrat"; font-weight: 700; font-display: block; src: url(assets/fonts/montserrat-latin-700-normal.woff2) format("woff2"); }
+@font-face { font-family: "Montserrat"; font-weight: 800; font-display: block; src: url(assets/fonts/montserrat-latin-800-normal.woff2) format("woff2"); }
+@font-face { font-family: "Playfair Display"; font-style: italic; font-weight: 500; font-display: block; src: url(assets/fonts/playfair-display-latin-500-italic.woff2) format("woff2"); }
+@font-face { font-family: "Playfair Display"; font-style: italic; font-weight: 600; font-display: block; src: url(assets/fonts/playfair-display-latin-600-italic.woff2) format("woff2"); }
+
+:root {
+  --black: #0D090A;
+  --wine: #6E0F2A;
+  --burgundy: #8B1E3F;
+  --rose: #B86A7A;
+  --champagne: #F5EDE4;
+  --taupe: #B59B8A;
+  --sans: "Montserrat", sans-serif;
+  --serif: "Playfair Display", serif;
+  /* área útil do Reels: 100 px à esquerda, 180 px à direita, 250 px no topo, 400 px na base */
+  --L: 100px; --R: 900px; --T: 250px; --B: 1520px;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+[hidden] { display: none !important; }
+html, body { background: #1a1a1a; height: 100%; }
+body { font-family: var(--sans); color: var(--champagne); -webkit-font-smoothing: antialiased; overflow: hidden; }
+
+#viewport { position: absolute; inset: 0 0 64px 0; display: grid; place-items: center; }
+#stage {
+  position: relative; width: 1080px; height: 1920px; overflow: hidden;
+  background: var(--black); transform-origin: 50% 50%; flex: none;
+}
+body.render #viewport { inset: 0; display: block; }
+body.render #stage { transform: none !important; }
+
+/* ---------- camadas ---------- */
+.bg, .scene, .wipe, .grain, .safe, .ig { position: absolute; inset: 0; }
+.bg-black { background: radial-gradient(120% 80% at 50% 38%, #1a1113 0%, var(--black) 62%); }
+.bg-wine  { background: radial-gradient(120% 80% at 50% 36%, #7d1431 0%, var(--wine) 55%, #570b21 100%); }
+.scene { visibility: hidden; }
+.full { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+
+.mask { display: block; overflow: hidden; padding: 0 .12em .2em 0; margin-bottom: -.2em; }
+.ln { display: inline-block; will-change: transform; }
+.serif { font-family: var(--serif); font-style: italic; font-weight: 600; letter-spacing: -.01em; }
+.accent { color: var(--rose); }
+
+/* ---------- cena 01 ---------- */
+.s1-title { position: absolute; left: var(--L); top: 700px; width: 820px; font-weight: 800; font-size: 96px; line-height: 1.02; letter-spacing: -.035em; }
+.s1-title .mask-serif { padding-top: .02em; margin-top: -.02em; }
+#s1-seguro { font-size: 236px; line-height: 1.04; font-weight: 600; letter-spacing: -.02em; }
+#s1-seguro .ch { display: inline-block; }
+
+/* ---------- cena 02 ---------- */
+.s2-cam { position: absolute; inset: 0; transform-origin: 520px 710px; }
+.ring { position: absolute; left: 140px; top: 330px; width: 760px; height: 760px; overflow: visible; }
+.ring-line { fill: none; stroke: var(--champagne); stroke-opacity: .55; stroke-width: 2; }
+.ring-text { fill: var(--champagne); font: 600 28px var(--sans); letter-spacing: .1em; }
+#s2-ring { transform-origin: 380px 380px; }
+.photo-circle { --D: 560px; position: absolute; width: var(--D); height: var(--D); border-radius: 50%; overflow: hidden; left: 240px; top: 430px; background: #2a1a1d; }
+/* recorte quadrado 560 × 560 a partir de (150, 300) da foto original 720 × 1280, sem distorção */
+.photo-circle img { position: absolute; width: calc(var(--D) * 720 / 560); height: auto; left: calc(var(--D) * -150 / 560); top: calc(var(--D) * -300 / 560); transform-origin: 56% 44%; }
+.photo-circle::after { content: ""; position: absolute; inset: 0; border-radius: 50%; box-shadow: inset 0 0 0 2px rgba(245,237,228,.18), inset 0 -60px 90px rgba(40,4,14,.35); }
+.s2-text { position: absolute; left: var(--L); top: 1150px; width: 800px; }
+.name { font-size: 84px; font-weight: 800; letter-spacing: -.03em; line-height: 1.05; }
+.role { font-size: 34px; font-weight: 600; letter-spacing: .15em; text-transform: uppercase; margin-top: 10px; color: var(--champagne); opacity: .88; }
+.rule { width: 120px; height: 3px; background: var(--rose); margin: 30px 0 26px; transform-origin: left; }
+.tagline { font-size: 50px; font-weight: 700; line-height: 1.12; letter-spacing: -.02em; }
+.tagline em { font-size: 60px; color: var(--champagne); }
+
+/* ---------- capítulos ---------- */
+.chapter-num { position: absolute; left: 92px; top: 262px; height: 220px; display: flex; font: 800 220px/1 var(--sans); letter-spacing: -.06em; visibility: hidden; z-index: 5; }
+.digit { display: block; height: 220px; overflow: hidden; }
+.strip { display: flex; flex-direction: column; }
+.strip i { font-style: normal; display: block; height: 220px; line-height: 220px; }
+.num-line { position: absolute; left: 410px; top: 404px; width: 490px; height: 3px; background: var(--rose); transform-origin: left; transform: scaleX(0); z-index: 5; visibility: hidden; }
+.ch-title { position: absolute; left: var(--L); top: 528px; font-size: 100px; font-weight: 800; line-height: 1.0; letter-spacing: -.04em; }
+.ch-sub { position: absolute; left: var(--L); top: 770px; font-size: 50px; font-weight: 600; letter-spacing: -.015em; }
+.ch-sub em { font-size: 58px; }
+#s4 .ch-sub em { color: var(--champagne); }
+.info { position: absolute; left: var(--L); top: 900px; width: 800px; height: 560px; overflow: visible; }
+.st { fill: none; stroke: var(--champagne); stroke-width: 7; stroke-linecap: round; stroke-linejoin: round; }
+.fillbg { fill: var(--black); }
+#s4 .fillbg { fill: var(--wine); }
+.bar { stroke-width: 12; }
+.bar2 { stroke-width: 8; stroke-opacity: .5; }
+.ck { fill: none; stroke: var(--rose); stroke-width: 9; stroke-linecap: round; stroke-linejoin: round; }
+#s4 .ck { stroke: var(--champagne); }
+.band { fill: var(--rose); fill-opacity: .18; }
+.ticks line { stroke: var(--champagne); stroke-width: 4; stroke-linecap: round; stroke-opacity: .6; }
+.merc { fill: var(--rose); }
+.cover { fill: var(--champagne); }
+.spine { fill: var(--rose); }
+.cover-t { fill: var(--wine); font: 800 30px var(--sans); letter-spacing: .06em; }
+.cover-l { stroke: var(--wine); stroke-width: 5; stroke-linecap: round; }
+.seal { fill: var(--champagne); }
+.seal-in { fill: none; stroke: var(--wine); stroke-width: 3; stroke-dasharray: 2 9; stroke-linecap: round; }
+.seal-ck { fill: none; stroke: var(--wine); stroke-width: 14; stroke-linecap: round; stroke-linejoin: round; }
+
+.cards { position: absolute; left: var(--L); top: 900px; width: 800px; height: 540px; }
+.card { position: absolute; left: 0; width: 800px; height: 160px; border: 3px solid rgba(245,237,228,.28); border-radius: 26px; display: flex; align-items: center; gap: 30px; padding: 0 40px 0 30px; background: rgba(245,237,228,.03); }
+#s5-c1 { top: 0; } #s5-c2 { top: 186px; } #s5-c3 { top: 372px; }
+.card svg { width: 112px; height: 112px; overflow: visible; flex: none; }
+.card .st { stroke-width: 7; }
+.drop { fill: var(--rose); }
+.label { font-size: 44px; font-weight: 700; letter-spacing: -.02em; white-space: nowrap; }
+.card .cardck { width: 52px; height: 52px; margin-left: auto; fill: none; stroke: var(--rose); stroke-width: 5.5; stroke-linecap: round; stroke-linejoin: round; }
+
+/* ---------- cena 06 ---------- */
+.ring6 { position: absolute; left: 300px; top: 250px; width: 440px; height: 440px; overflow: visible; }
+#s6-ring { fill: none; stroke: var(--champagne); stroke-opacity: .7; stroke-width: 3; }
+.photo-circle.sm { --D: 360px; left: 340px; top: 290px; }
+.s6-claims { position: absolute; left: 140px; width: 760px; top: 712px; text-align: center; font-size: 82px; font-weight: 800; letter-spacing: -.035em; line-height: 1.04; }
+.s6-claims .mask { padding: 0 .08em .2em; }
+.s6-claims em { font-size: 92px; font-weight: 600; letter-spacing: -.01em; }
+.s6-logo { position: absolute; left: 160px; top: 902px; width: 720px; height: 216px; }
+.s6-logo img { width: 100%; height: 100%; display: block; }
+.s6-follow { position: absolute; left: 140px; width: 760px; top: 1140px; display: flex; flex-direction: column; align-items: center; gap: 22px; }
+.handle { font-size: 44px; font-weight: 700; letter-spacing: -.01em; white-space: nowrap; }
+.follow { position: relative; width: 300px; height: 88px; border-radius: 44px; border: 3px solid var(--champagne); background: var(--champagne); color: var(--wine); font: 800 36px var(--sans); letter-spacing: -.01em; overflow: hidden; cursor: default; }
+.follow .lbl { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; gap: 12px; }
+.l-seguindo { color: var(--champagne); opacity: 0; }
+.l-seguindo svg { width: 34px; height: 34px; fill: none; stroke: currentColor; stroke-width: 3.4; stroke-linecap: round; stroke-linejoin: round; }
+.btn-wrap { position: relative; }
+.tap { position: absolute; left: 50%; top: 50%; width: 120px; height: 120px; margin: -60px 0 0 -60px; border-radius: 50%; border: 4px solid var(--champagne); opacity: 0; pointer-events: none; }
+.s6-cta { position: absolute; left: 140px; width: 760px; top: 1356px; text-align: center; font-size: 52px; font-weight: 700; letter-spacing: -.02em; }
+.s6-cta em { font-size: 60px; }
+
+/* ---------- transições e textura ---------- */
+.wipe { transform-origin: 50% 100%; transform: scaleY(0); z-index: 8; }
+.grain { z-index: 9; pointer-events: none; opacity: .055; mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); }
+
+/* ---------- prévia ---------- */
+.safe { z-index: 20; pointer-events: none;
+  box-shadow: inset 100px 0 0 rgba(0,200,255,.18), inset -180px 0 0 rgba(0,200,255,.18), inset 0 250px 0 rgba(255,80,80,.2), inset 0 -400px 0 rgba(255,80,80,.2); }
+.safe::after { content: ""; position: absolute; left: 100px; right: 180px; top: 250px; bottom: 400px; outline: 2px dashed rgba(0,255,170,.9); }
+.ig { z-index: 21; pointer-events: none; font-family: system-ui, sans-serif; color: #fff; }
+.ig-top { position: absolute; top: 70px; left: 44px; right: 44px; display: flex; justify-content: space-between; align-items: center; font-size: 46px; text-shadow: 0 2px 8px rgba(0,0,0,.4); }
+.ig-cam { width: 58px; height: 46px; border: 5px solid #fff; border-radius: 12px; }
+.ig-rail { position: absolute; right: 34px; top: 1170px; display: flex; flex-direction: column; gap: 58px; align-items: center; }
+.ig-rail span { width: 68px; height: 68px; border: 6px solid #fff; border-radius: 50%; opacity: .95; }
+.ig-rail .ig-disc { border-radius: 14px; width: 62px; height: 62px; background: #444; }
+.ig-bottom { position: absolute; left: 40px; right: 170px; top: 1560px; text-shadow: 0 2px 8px rgba(0,0,0,.45); }
+.ig-user { display: flex; align-items: center; gap: 22px; font-size: 38px; }
+.ig-av { width: 76px; height: 76px; border-radius: 50%; background: #888; border: 3px solid #fff; }
+.ig-btn { border: 3px solid #fff; border-radius: 14px; padding: 6px 18px; font-size: 32px; }
+.ig-cap { margin-top: 22px; font-size: 36px; }
+.ig-audio { margin-top: 18px; font-size: 32px; }
+.ig-nav { position: absolute; left: 0; right: 0; bottom: 0; height: 130px; background: rgba(0,0,0,.92); }
+
+#controls { position: fixed; left: 0; right: 0; bottom: 0; height: 64px; display: flex; gap: 14px; align-items: center; padding: 0 18px; background: #111; color: #ddd; font: 14px system-ui, sans-serif; z-index: 50; }
+#controls button { background: #333; color: #fff; border: 0; border-radius: 6px; padding: 9px 14px; font: inherit; cursor: pointer; }
+#controls input[type=range] { flex: 1; }
+#controls output { font-variant-numeric: tabular-nums; min-width: 160px; }
